@@ -2,7 +2,8 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
 <title>起手单卡胜率查询</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b}
@@ -21,7 +22,8 @@ h1{font-size:21px;margin:0 0 4px}
 .seg button.on{background:var(--accent);color:#fff}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
 select,input{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:#fff;color:var(--ink);font-size:13px}
-input{min-width:220px}
+/* min-width 只给找卡框：写在 input 上会把 width:60px 的门槛框也撑到 220px */
+#q{min-width:220px}
 button.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
 .meta b{font-weight:600}
@@ -46,6 +48,55 @@ details summary{cursor:pointer;color:var(--accent)}
 details p{margin:8px 0 0}
 .ov{font-size:12px;margin-top:8px}
 .ov td,.ov th{padding:4px 8px;text-align:left}
+
+/* 窄屏（平板/小窗）时表格仍可用，但横滚时把卡名列吸住 */
+@media (max-width:1100px){
+  #tblMain tr>*:first-child{position:sticky;left:0;background:#fff;z-index:2}
+  #tblMain thead th:first-child{background:#f9fafb;z-index:3}
+}
+
+/* ── 手机：主表 8 列横滚不友好，改为卡片列表（同一份数据、同一套 cell/delta）── */
+#mc{display:none}
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:14px}
+  .wrap{padding:12px 10px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:17px;margin-bottom:10px}
+  .panel{padding:10px 11px;border-radius:8px;margin-bottom:9px}
+  .row{gap:8px;margin-bottom:8px}
+  .row>label{min-width:0}
+  /* 16px 是 iOS 不自动放大的下限；同时把控件撑到 ~36px 可点 */
+  select,input{font-size:16px;padding:7px 8px}
+  .seg button{padding:8px 9px;font-size:12.5px}
+  button.mini{padding:8px 11px}
+  button,.seg button{touch-action:manipulation}
+  #q{min-width:0;flex:1 1 120px}
+  .cnt{margin-left:0}
+  .meta{gap:6px 12px;font-size:12px}
+  #tblWrap{display:none}
+  #mc{display:block}
+  .mc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;
+    content-visibility:auto;contain-intrinsic-size:auto 112px}
+  .mc-head{display:flex;align-items:center;gap:9px;margin-bottom:2px}
+  .mc-name{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-n{flex:none;color:var(--mute);font-size:11px}
+  .mc-row{display:grid;grid-template-columns:28px 1fr 1fr 56px;align-items:center;gap:4px;
+    padding:5px 0;border-top:1px solid #f1f2f5}
+  .mc-row:first-of-type{border-top:0}
+  .mc-seat{color:var(--mute);font-size:11px}
+  .mc-row>span>b{font-size:13px}
+  .mc-row small{display:block;color:var(--mute);font-size:10px;line-height:1.25}
+  .mc-d{text-align:right}
+  .mc-legend{color:var(--mute);font-size:11px;padding:0 2px 6px}
+  #tacDonut{width:170px!important;height:170px!important}
+  #tacBody{gap:12px}
+  #tacLegend{min-width:0}
+  /* 战术矩阵：窄屏保留横滚，首列吸住 */
+  #tmTable th,#tmTable td{padding:5px 6px}
+  #tmTable tr>*:first-child{position:sticky;left:0;background:#f9fafb;z-index:2}
+  #tmTable tbody th{top:auto}
+  #tmTable thead th:first-child{z-index:3}
+}
 </style>
 </head>
 <body>
@@ -103,8 +154,8 @@ details p{margin:8px 0 0}
   <div class="panel meta" id="meta"></div>
   <div class="panel compare" id="compare" hidden></div>
 
-  <div class="tablewrap">
-    <table>
+  <div class="tablewrap" id="tblWrap">
+    <table id="tblMain">
       <thead><tr>
         <th>卡名</th><th>先手·摸到</th><th>先手·没摸到</th><th>先手 Δ</th>
         <th>后手·摸到</th><th>后手·没摸到</th><th>后手 Δ</th><th>样本</th>
@@ -112,6 +163,7 @@ details p{margin:8px 0 0}
       <tbody id="tb"></tbody>
     </table>
   </div>
+  <div id="mc"></div>
 
   <div class="panel" style="margin-top:12px" id="tacPanel">
     <div class="row" style="justify-content:space-between">
@@ -305,6 +357,26 @@ function renderTable(){
       '<td>'+deltaHTML(c,'second')+'</td>'+
       '<td>'+n+'</td></tr>';
   }).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">没有匹配的卡</td></tr>';
+  renderMobile(cards);
+}
+// 手机端卡片：与表格同一份 cards、同一个 cell()/deltaHTML()，只是换成两行布局
+function mcCard(c){
+  const a=c.first||{},b=c.second||{};
+  return '<div class="mc"><div class="mc-head">'+thumb(c.card)+
+    '<span class="mc-name">'+esc(c.card)+'</span><span class="mc-n">'+(a.n+b.n)+' 行</span></div>'+
+    '<div class="mc-row"><span class="mc-seat">先手</span>'+
+      '<span>'+cell(a.with_rate,a.n,a.wins)+'</span>'+
+      '<span>'+cell(a.without_rate,a.n_without,a.wins_without)+'</span>'+
+      '<span class="mc-d">'+deltaHTML(c,'first')+'</span></div>'+
+    '<div class="mc-row"><span class="mc-seat">后手</span>'+
+      '<span>'+cell(b.with_rate,b.n,b.wins)+'</span>'+
+      '<span>'+cell(b.without_rate,b.n_without,b.wins_without)+'</span>'+
+      '<span class="mc-d">'+deltaHTML(c,'second')+'</span></div></div>';
+}
+function renderMobile(cards){
+  $('mc').innerHTML=cards.length
+    ? '<div class="mc-legend">摸到 · 没摸到 · Δ</div>'+cards.map(mcCard).join('')
+    : '<div class="muted" style="padding:20px;text-align:center">没有匹配的卡</div>';
 }
 function findCard(key,name){
   const p=D.pops[key],sc=p.scopes[effectiveScope()];
