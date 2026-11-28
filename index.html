@@ -51,7 +51,6 @@ details p{margin:8px 0 0}
 <body>
 <div class="wrap">
   <h1>起手单卡胜率查询</h1>
-  <div class="sub">同座位对照 · 先手/后手分开算</div>
 
   <div class="panel" style="margin-top:14px">
     <div class="row">
@@ -65,7 +64,7 @@ details p{margin:8px 0 0}
       <span class="muted" id="groupHint"></span>
     </div>
     <div class="row">
-      <label>找卡</label><input id="q" placeholder="卡名筛选 / 两口径对比">
+      <label>找卡</label><input id="q" placeholder="卡名">
       <label>排序</label>
       <select id="sortSel">
         <option value="first">先手摸到胜率</option>
@@ -76,7 +75,7 @@ details p{margin:8px 0 0}
         <option value="name">卡名</option>
       </select>
       <button class="mini" id="dirBtn" title="切换升降序">↓ 降序</button>
-      <label style="margin-left:8px">Δ 口径</label>
+      <label style="margin-left:8px">Δ</label>
       <select id="deltaSel">
         <option value="without">Δ = 摸到 − 没摸到</option>
         <option value="baseline">Δ = 摸到 − 全场均值</option>
@@ -84,13 +83,12 @@ details p{margin:8px 0 0}
       <span class="cnt" id="cnt"></span>
     </div>
     <div class="row">
-      <label>达标门槛</label>
+      <label>门槛</label>
       <span class="muted">先手 ≥</span><input id="minFirst" type="number" min="0" style="width:60px">
       <span class="muted">行 · 后手 ≥</span><input id="minSecond" type="number" min="0" style="width:60px">
       <span class="muted">行</span>
-      <select id="thLogic"><option value="and">和（都要够）</option><option value="or">或（任一够）</option></select>
+      <select id="thLogic"><option value="and">和</option><option value="or">或</option></select>
       <button class="mini" id="resetTh">恢复默认</button>
-      <span class="muted" id="thHint"></span>
     </div>
     <div class="row">
       <label>出图</label>
@@ -98,7 +96,7 @@ details p{margin:8px 0 0}
       <span class="muted">行</span>
       <button class="mini" id="makeImg">生成图片</button>
       <button class="mini" id="copyImg">复制图片</button>
-      <span class="muted" id="imgStatus">导出当前筛选</span>
+      <span class="muted" id="imgStatus"></span>
     </div>
   </div>
 
@@ -117,7 +115,7 @@ details p{margin:8px 0 0}
 
   <div class="panel" style="margin-top:12px" id="tacPanel">
     <div class="row" style="justify-content:space-between">
-      <div><b style="font-size:14px">前百泛用战术分布</b>
+      <div><b style="font-size:14px">前百战术分布</b>
         <span class="muted" id="tacMeta"></span></div>
       <span><button class="mini" id="tacImg">生成图</button>
         <button class="mini" id="tacCopy">复制图</button>
@@ -131,8 +129,7 @@ details p{margin:8px 0 0}
 
   <div class="panel" style="margin-top:12px" id="tmPanel">
     <div class="row" style="justify-content:space-between">
-      <div><b style="font-size:14px">战术对战胜率</b>
-        <span class="muted" id="tmMeta"></span></div>
+      <div><b style="font-size:14px">战术对战胜率</b></div>
       <span><button class="mini" id="tmMakeImg">生成图片</button>
         <button class="mini" id="tmCopyImg">复制图片</button>
         <span class="muted" id="tmStatus"></span></span>
@@ -148,8 +145,7 @@ details p{margin:8px 0 0}
 
   <div class="panel" style="margin-top:12px">
     <details>
-      <summary>口径与概况</summary>
-      <p id="note"></p>
+      <summary>数据概况</summary>
       <div id="overview"></div>
     </details>
   </div>
@@ -248,18 +244,15 @@ function renderMeta(){
     ((state.group==='own'||state.group==='own_tac')?'己方':'对手')+
       (isTac(state.group)?'战术':'')+' = '+state.cat:SCOPES[effectiveScope()];
   const items=[
-    ['口径',p.label],['范围',scopeLabel],
+    ['范围',scopeLabel],
     ['对局',nz(s.n_duels)+' 局'],
     ['起手行',nz(s.n_rows)+' 行'+(state.pop==='one'?'（仅前百方）':'')],
     ['达标卡',eligibleCount(s)+'/'+s.cards.length+' 张'],
     ['先手均值',pct(s.first_win_rate)],['后手均值',pct(s.second_win_rate)],
-    ['窗口',D.meta.days+' 天（'+esc(s.since||'')+' 起）'],
-    ['门槛','先手 '+state.minFirst+' 行 · 后手 '+state.minSecond+' 行 · '+
-      (state.thLogic==='and'?'和':'或')]
+    ['窗口',D.meta.days+' 天']
   ];
   if(s.n_mirror) items.push(['内战',Math.floor(s.n_mirror/2)+' 局']);
   $('meta').innerHTML=items.map(([k,v])=>'<span><span class="muted">'+k+'：</span><b>'+v+'</b></span>').join('');
-  $('thHint').textContent='默认 '+DEFAULTS.first+'/'+DEFAULTS.second+'·和';
   $('minFirst').value=state.minFirst; $('minSecond').value=state.minSecond;
   $('thLogic').value=state.thLogic;
 }
@@ -341,9 +334,6 @@ function renderCompare(){
     }).join('')+'</tbody></table>';
 }
 function renderOverview(){
-  $('note').innerHTML=esc(D.meta.note)+' 「起–止」=95% Wilson 区间。'+
-    '双方前百=两人都在当前名单；一方前百=只取前百那方（名单只有当前一份，不能回溯）。'+
-    'Δ=摸到−没摸到 或 摸到−全场均值。生成于 '+esc(D.meta.generated_at)+'。';
   $('overview').innerHTML='<table class="ov"><tr><th>口径</th><th>全部小局</th><th>G1</th><th>G2</th><th>G3</th><th>己方分组/对手分组</th></tr>'+
     Object.entries(D.pops).map(([k,p])=>{
       const sc=['all','g1','g2','g3'].map(s=>{const v=p.scopes[s];return v?v.n_duels+'局/'+eligibleCount(v)+'卡':'—'});
@@ -357,7 +347,7 @@ function renderTactics(){
   const td=D.tactics&&D.tactics.distribution;
   if(!td||!td.segments){$('tacPanel').hidden=true;return;}
   const segs=td.segments,total=td.total||segs.reduce((a,s)=>a+s.n,0);
-  $('tacMeta').textContent=' · 前 '+total+' 名 · 近 '+D.meta.days+' 天 · '+esc(td.generated||'');
+  $('tacMeta').textContent=' · 近 '+D.meta.days+' 天 · '+esc(td.generated||'');
   // 环形图（canvas，2× 清晰度）
   const cv=$('tacDonut'),S=2,W=300;
   cv.width=W*S; cv.height=W*S;
@@ -383,9 +373,7 @@ function renderTactics(){
     '<div style="display:flex;align-items:center;gap:9px;margin:5px 0">'+
     '<span style="width:13px;height:13px;border-radius:3px;background:'+esc(s.color)+';flex:none"></span>'+
     '<span>'+esc(s.name)+'</span>'+
-    '<span class="muted" style="margin-left:auto">'+s.n+' 人 · '+Math.round(s.n/total*100)+'%</span></div>').join('')+
-    '<div class="muted" style="margin-top:8px;font-size:11px">'+
-    'τ='+esc(String(td.tau))+' 记过渡态（↔）</div>';
+    '<span class="muted" style="margin-left:auto">'+s.n+' 人 · '+Math.round(s.n/total*100)+'%</span></div>').join('');
 }
 function tacToBlob(){
   const td=D.tactics.distribution,segs=td.segments,total=td.total||100;
@@ -399,8 +387,8 @@ function tacToBlob(){
     x.fillStyle=color; x.font=(weight?weight+' ':'')+size+'px '+face;
     x.textAlign=align||'left'; x.fillText(String(str),px,py);
   };
-  text('天梯前 '+total+' 名 · 泛用战术分布',360,44,22,'#1f2430','left','600');
-  text(D.meta.days+' 天 · τ='+td.tau+' · '+esc(td.generated||''),360,68,13,'#6b7280');
+  text('天梯前 '+total+' 名 · 战术分布',360,44,22,'#1f2430','left','600');
+  text(D.meta.days+' 天 · '+esc(td.generated||''),360,68,13,'#6b7280');
   const cx=210,cy=245,R=150,rin=92;
   let a=-Math.PI/2;
   segs.forEach(s=>{
@@ -426,7 +414,7 @@ function tacToBlob(){
 $('tacImg').addEventListener('click',async()=>{
   $('tacStatus').textContent='正在生成…';
   try{const b=await tacToBlob(); if(!b) throw new Error('toBlob failed');
-    saveBlob(b,'泛用战术分布_'+D.meta.generated_at.slice(0,10)+'.png');
+    saveBlob(b,'战术分布_'+D.meta.generated_at.slice(0,10)+'.png');
     $('tacStatus').textContent='已下载 PNG';
   }catch(e){$('tacStatus').textContent='生成失败：'+e.message}
 });
@@ -495,12 +483,8 @@ function renderTacticMatchup(){
     '<button data-k="'+k+'" class="'+(state.tmScope===k?'on':'')+'">'+v+'</button>').join('');
   $('tmViewBtns').innerHTML=[['first','行=先手方'],['second','行=后手方']].map(([k,v])=>
     '<button data-k="'+k+'" class="'+(state.tmView===k?'on':'')+'">'+v+'</button>').join('');
-  const who=state.tmView==='first'?'先手':'后手';
-  $('tmMeta').textContent=' · '+esc(D.pops[state.pop].label)+' · '+TM_SCOPES[state.tmScope]+
-    ' · 行=我方'+who+' · '+s.n_duels+' 局 · '+esc((D.tactics.matchup||{}).generated_at||'');
-  $('tmHint').textContent='小字=95% 区间 · 末列=对全部对手加权'+
-    (s.first_rate!=null?' · 本批先手 '+Math.round(s.first_rate*100)+'%':'')+
-    ' · 红≥55% 绿≤45%';
+  $('tmHint').textContent=(s.first_rate!=null?'本批先手 '+Math.round(s.first_rate*100)+'% · ':'')+
+    '红≥55% 绿≤45%';
   let h='<thead><tr><th>我\\敌</th>'+ts.map(t=>'<th>'+esc(t)+'</th>').join('')+
     '<th style="background:#eef2ff">总胜率</th></tr></thead><tbody>';
   ts.forEach(a=>{
@@ -534,8 +518,7 @@ async function tmToBlob(){
     24,68,13,'#6b7280');
   text(s.first_rate!=null?'该样本先手整体 '+Math.round(s.first_rate*100)+'%':'',
     24,88,12,'#9aa1ad');
-  text('行=我方 / 列=对手',W-24,42,12,'#6b7280','right');
-  text('本地观战实录·非官方',W-24,68,12,'#9aa1ad','right');
+    text('本地观战实录·非官方',W-24,68,12,'#9aa1ad','right');
   x.fillStyle='#f3f4f6';x.fillRect(LEFT,TOP-30,n*CW,26);
   x.fillStyle='#eef2ff';x.fillRect(LEFT+n*CW,TOP-30,CW,26);
   text('我\\敌',LEFT+CW/2,TOP-12,12,'#4b5563','center','600');
