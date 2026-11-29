@@ -21,6 +21,7 @@ h1{font-size:21px;margin:0 0 4px}
 .seg button{border:0;background:var(--ctrl);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#fff}
+.seg button:disabled{opacity:.4;cursor:default}
 button.mini{border:1px solid var(--line);background:var(--ctrl);border-radius:7px;padding:5px 10px;cursor:pointer}
 table{width:100%;border-collapse:collapse;background:var(--card)}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
@@ -50,7 +51,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c;
   --totalbg:rgba(99,102,241,.18);--totalline:rgba(129,140,248,.55)}
 </style>
-<script src="../assets/site_theme.js?v=202611292223-fa25af"></script>
+<script src="../assets/site_theme.js?v=202611292330-d273b6"></script>
 </head>
 <body>
 <div class="wrap">
@@ -63,6 +64,10 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
       <span><button class="mini" id="muImg">生成图</button>
         <button class="mini" id="muCopy">复制图</button>
         <span class="muted" id="muStatus"></span></span>
+    </div>
+    <div class="row">
+      <label>口径</label><div class="seg" id="muModeBtns"></div>
+      <span class="muted" id="muHint"></span>
     </div>
     <div class="tablewrap" style="max-height:none"><table id="muTable"></table></div>
   </div>
@@ -97,7 +102,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   </div>
 </div>
 
-<script src="../data/deck_web_data.js?v=202611292223-fa25af"></script>
+<script src="../data/deck_web_data.js?v=202611292330-d273b6"></script>
 <script>
 const D = window.DECK_DATA;
 const $ = id => document.getElementById(id);
@@ -122,24 +127,41 @@ function colorOf(rate,blue){
 }
 $('meta').textContent='近 '+D.meta.days+' 天 · '+esc(D.meta.generated_at||'');
 
-// ── 近14天卡组对位矩阵：与 matchup_daily 同口径（双方前百，格=行视角胜率，互补）──
+// ── 近14天卡组对位矩阵：与 matchup_daily 同口径（双方前百，格=行视角胜率）──
+// 口径三档：总 / 先手（行=先手方）/ 后手（行=后手方）。先手、后手是**不同的小局**，
+// 两向各自独立、不互补（和≠1）；总档才互补。数据缺先后字段时只出「总」。
 const MU_MAX = 32;
-let muCats=[], muPos={}, muCell={}, muDiag={};
+const MU_MODES = [['all','总'],['first','先手'],['second','后手']];
+let muMode='all', muCats=[], muPos={}, muCell={}, muDiag={}, muHasSeat=false;
+try{                                    // 深链：?mu=first|second 直接进对应口径
+  const q=new URLSearchParams(location.search).get('mu');
+  if(q==='all'||q==='first'||q==='second') muMode=q;
+}catch(e){}
+function muSide(r, key){          // key='a'|'b' ⇒ 行视角 {w,n}；缺数据返回 null
+  const n=r.n_duel||0;
+  if(muMode==='first'){const f=key==='a'?r.fa:r.fb; return f?{w:f[0],n:f[1]}:null}
+  if(muMode==='second'){const s=key==='a'?r.sa:r.sb; return s?{w:s[0],n:s[1]}:null}
+  const wa=r.wa||0, wb=r.wb||0, tot=wa+wb;
+  return tot?{w:(key==='a'?wa:wb),n:tot}:null;
+}
 function buildMu(){
   const M=D.matchup||{}, pairs=M.pairs||[], held=M.held||{};
+  muHasSeat = pairs.some(r=>r.fa&&r.fa[1]!=null);
   const cnt={};
   pairs.forEach(r=>{cnt[r.a]=(cnt[r.a]||0)+r.n_duel; cnt[r.b]=(cnt[r.b]||0)+r.n_duel});
   let cats=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
   Object.keys(held).sort((a,b)=>held[b]-held[a]).forEach(c=>{if(cnt[c]==null) cats.push(c)});
   muCats=cats.slice(0,MU_MAX);
   muPos={}; muCats.forEach((c,i)=>muPos[c]=i);
+  muCell={}; muDiag={};
   pairs.forEach(r=>{
     if(!(r.a in muPos)||!(r.b in muPos)) return;
     if(r.a===r.b){muDiag[muPos[r.a]]=r.n_duel;return}
-    const tot=(r.wa||0)+(r.wb||0); if(!tot) return;
-    const rate=r.wa/tot;
-    muCell[muPos[r.a]+'|'+muPos[r.b]]={rate:rate,n:tot};
-    muCell[muPos[r.b]+'|'+muPos[r.a]]={rate:1-rate,n:tot};
+    ['a','b'].forEach(k=>{
+      const s=muSide(r,k); if(!s||!s.n) return;
+      const i=muPos[k==='a'?r.a:r.b], j=muPos[k==='a'?r.b:r.a];
+      muCell[i+'|'+j]={rate:s.w/s.n,n:s.n};
+    });
   });
 }
 function muHtml(){
@@ -171,8 +193,12 @@ async function muToBlob(){
     x.fillStyle=color;x.font=(weight?weight+' ':'')+size+'px '+face;
     x.textAlign=align||'left';x.fillText(String(s),px,py);
   };
-  text('近 '+D.meta.days+' 天卡组对位矩阵',24,42,22,'#1f2430','left','600');
-  text('双方前百 · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · 行视角 · 红≥55% 蓝≤45%',24,68,13,'#6b7280');
+  text('近 '+D.meta.days+' 天卡组对位矩阵'+(muMode==='all'?'':'（'+(muMode==='first'?'先手':'后手')+'视角）'),
+       24,42,22,'#1f2430','left','600');
+  text('双方前百 · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · '+
+       (muMode==='all'?'格=行视角 · 红≥55% 蓝≤45%'
+        :'行='+(muMode==='first'?'先手':'后手')+'方 · 两向是不同的小局，不互补'),
+       24,68,13,'#6b7280');
   x.fillStyle='#f3f4f6';x.fillRect(LEFT,TOP-28,n*CW,24);
   text('我\\敌',LEFT+CW/2,TOP-11,11,'#4b5563','center','600');
   muCats.forEach((c,j)=>text(c.length>6?c.slice(0,5)+'…':c,LEFT+j*CW+CW/2,TOP-11,11,'#4b5563','center','600'));
@@ -200,13 +226,26 @@ function renderMu(){
   const M=D.matchup||{};
   if(!(M.pairs||[]).length){$('muPanel').hidden=true;return}
   buildMu();
-  $('muMeta').textContent=' · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · 双方前百 · 红≥55% 蓝≤45%';
+  if(!muHasSeat) muMode='all';                 // 老快照没有先后字段：只留「总」
+  $('muModeBtns').innerHTML=MU_MODES.map(([k,v])=>
+    '<button data-k="'+k+'" class="'+(muMode===k?'on':'')+'"'+
+    (k!=='all'&&!muHasSeat?' disabled title="数据还没有分先后的样本"':'')+'>'+v+'</button>').join('');
+  $('muMeta').textContent=' · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · 双方前百';
+  $('muHint').textContent=muMode==='all'
+    ? '红≥55% 蓝≤45%'
+    : '行='+(muMode==='first'?'先手':'后手')+'方 · 两向各自算，不互补';
   $('muTable').innerHTML=muHtml();
 }
+$('muModeBtns').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return;
+  muMode=b.dataset.k; renderMu();
+});
 $('muImg').addEventListener('click',async()=>{
   $('muStatus').textContent='正在生成…';
   try{const b=await muToBlob();if(!b)throw new Error('toBlob failed');
-    saveBlob(b,'卡组对位_近'+(D.meta.days)+'天_'+D.meta.generated_at.slice(0,10)+'.png');
+    saveBlob(b,'卡组对位_近'+(D.meta.days)+'天_'
+      +(muMode==='all'?'总':(muMode==='first'?'先手':'后手'))+'_'
+      +D.meta.generated_at.slice(0,10)+'.png');
     $('muStatus').textContent='已下载 PNG';
   }catch(e){$('muStatus').textContent='生成失败：'+e.message}
 });
@@ -441,6 +480,6 @@ if(!D){document.body.innerHTML='<div class="wrap panel">数据未加载：确认
 else{renderMu();renderTactics();renderTm()}
 if(D) document.addEventListener('themechange',()=>renderTactics());
 </script>
-<script src="../assets/site_usage.js?v=202611292223-fa25af" data-page="deck"></script>
+<script src="../assets/site_usage.js?v=202611292330-d273b6" data-page="deck"></script>
 </body>
 </html>
