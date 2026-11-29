@@ -7,7 +7,9 @@
 <title>目录</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#f6f7f9;color:#1f2430;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+body{margin:0;background:#f6f7f9;color:#1f2430;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh;position:relative;isolation:isolate}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(assets/site_bg.webp) center center/cover no-repeat;opacity:.13}
 .wrap{max-width:860px;margin:0 auto;padding:32px 18px calc(48px + env(safe-area-inset-bottom))}
 h1{font-size:22px;margin:0 0 4px}
 .sub{color:#6b7280;font-size:13px;margin-bottom:22px}
@@ -32,10 +34,10 @@ a.card:active{transform:none}
       <p>单卡解析 · 操作细节 · 对阵经验</p>
       <div class="path">/note/</div>
     </a>
-    <a class="card" href="opening/">
+    <a class="card" href="winrate/">
       <h2>起手胜率查询</h2>
       <p>单卡起手 · 战术分布 · 战术对战 · 常发动卡</p>
-      <div class="path">/opening/</div>
+      <div class="path">/winrate/</div>
     </a>
   </div>
   <div class="foot">数据版本 202611292113</div>
