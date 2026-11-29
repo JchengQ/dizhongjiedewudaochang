@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>前排卡组</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3;--chip:#eef2ff;--chipink:#3b4a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:21px;margin:0 0 4px}
+.sub,.muted{color:var(--mute);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input#q{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px}
+button.mini{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:13px}
+button.mini:disabled{opacity:.45;cursor:default}
+.pages{display:flex;gap:4px;flex-wrap:wrap}
+.pages button{min-width:30px;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:4px 7px;cursor:pointer;font-size:12.5px}
+.pages button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.p{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.p:hover{border-color:var(--accent)}
+.head{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.rank{font-weight:700;color:var(--mute);font-size:13px;min-width:30px}
+.who{min-width:0;flex:1 1 180px}
+.who b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck .cat{color:var(--ink);font-weight:600}
+.deck .none{color:var(--mute)}
+.deck .mc{color:var(--mute)}
+select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px;max-width:48vw}
+.nums{display:flex;gap:12px;font-size:12.5px;color:var(--mute);flex:0 0 auto}
+.nums b{color:var(--ink);font-weight:600}
+.nums .win b{color:var(--up)}
+.tac{background:var(--chip);color:var(--chipink);border-radius:999px;padding:2px 9px;font-size:12px;white-space:nowrap}
+.caret{color:var(--mute);font-size:12px;transition:transform .15s}
+.p.open .caret{transform:rotate(180deg)}
+.body{border-top:1px solid var(--line);padding:10px 14px 14px;display:none}
+.p.open .body{display:block}
+.gt{font-size:12px;color:var(--mute);margin:8px 0 6px}
+.gt b{color:var(--ink);font-size:12.5px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.t{position:relative;background:var(--thumb);border-radius:7px;overflow:hidden;text-align:center}
+.t img{display:block;width:100%;height:auto;aspect-ratio:64/92;object-fit:cover}
+.t .ph{aspect-ratio:64/92;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:16px}
+.tn{font-size:11px;line-height:1.25;padding:3px 4px 5px;color:var(--ink);word-break:break-all}
+.t .q{position:absolute;right:3px;top:3px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;border-radius:5px;padding:0 4px}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.foot{margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12px}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
+  --up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#222834;--chip:#232c3d;--chipink:#a9bcff}
+html[data-theme="dark"] .t{background:var(--thumb)}
+@media (max-width:700px){
+  .wrap{padding:14px 10px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:18px}
+  .head{gap:8px;padding:9px 10px;align-items:flex-start;flex-wrap:wrap}
+  .nums{order:3;flex-basis:100%;gap:10px;font-size:12px}
+  .tac{order:2}
+  .tiles{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+}
+</style>
+<script src="../assets/site_theme.js?v=202611292223-fa25af"></script>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px"><a href="../" style="color:var(--accent);text-decoration:none;font-size:13px">← 目录</a></div>
+  <div><h1>前排卡组</h1><div class="sub" id="meta">载入中…</div></div>
+
+  <div class="panel">
+    <div class="row">
+      <input id="q" type="search" placeholder="搜玩家 / 分类名">
+      <select id="catSel" title="按我们的卡组分类筛选"></select>
+      <span class="muted" id="hint"></span>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="pages" id="pagesTop"></div>
+      <span class="muted" id="pageText"></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="row" style="justify-content:center;margin-top:12px">
+    <button class="mini" id="prev">上一页</button>
+    <span class="muted" id="pageText2"></span>
+    <button class="mini" id="next">下一页</button>
+  </div>
+
+  <div class="foot">
+    <span id="src">数据来源：MyCard 前百</span>
+    <span id="usage" data-usage="both" hidden></span>
+  </div>
+</div>
+<script src="../data/top_web_data.js?v=202611292223-fa25af"></script>
+<script src="../data/top_web_art.js?v=202611292223-fa25af"></script>
+<script src="../assets/site_usage.js?v=202611292223-fa25af" data-page="top"></script>
+<script>
+const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
+const ART = window.TOP_ART || {};
+const P = D.players || [], NAMES = D.names || {};
+const PER = 10;
+let page = 1, key = '', cat = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function filtered(){
+  const k = key.toLowerCase();
+  return P.filter(p => {
+    if(cat === '__none'){ if(p.cat) return false; }
+    else if(cat && (p.cat || '') !== cat) return false;
+    if(!k) return true;
+    return (p.name||'').toLowerCase().includes(k) ||
+      (p.cat||'').toLowerCase().includes(k) || (p.deck||'').toLowerCase().includes(k);
+  });
+}
+
+function tile(cid, n){
+  const name = NAMES[cid] || ('#' + cid);
+  const art = ART[cid];
+  const img = art
+    ? '<img loading="lazy" src="' + art + '" alt="' + esc(name) + '">'
+    : '<div class="ph">' + esc(name.slice(0,1)) + '</div>';
+  return '<div class="t" title="' + esc(name) + '">' + img +
+    '<span class="q">×' + n + '</span><div class="tn">' + esc(name) + '</div></div>';
+}
+
+function group(title, arr){
+  if(!arr || !arr.length) return '';
+  const n = arr.reduce((s, x) => s + x[1], 0);
+  return '<div class="gt">' + title + ' <b>' + n + '</b></div><div class="tiles">' +
+    arr.map(([cid, q]) => tile(cid, q)).join('') + '</div>';
+}
+
+function deckText(p){
+  const part = (title, arr) => arr && arr.length
+    ? '\n[' + title + ']\n' + arr.map(([cid, n]) => (NAMES[cid] || ('#' + cid)) + ' x' + n).join('\n')
+    : '';
+  return p.name + ' · ' + p.deck + '\n' + (p.score ?? '') + ' 分 · 本月 ' + (p.games ?? '') +
+    ' 场 · 胜率 ' + (p.win ?? '—') + '%' + part('主卡', p.main) + part('额外', p.extra) + part('副卡', p.side);
+}
+
+function copy(text){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  ta.remove();
+  return Promise.resolve();
+}
+
+function rowHtml(p){
+  const tac = p.tactic ? '<span class="tac">' + esc(p.tactic) + '</span>' : '';
+  const win = p.win == null ? '—' : (p.win.toFixed(1) + '%');
+  return '<div class="p" data-rank="' + esc(p.rank) + '">' +
+    '<div class="head">' +
+      '<span class="rank">#' + esc(p.rank) + '</span>' +
+      '<div class="who"><b>' + esc(p.name) + '</b><div class="deck">' +
+        (p.cat ? '<span class="cat">' + esc(p.cat) + '</span>'
+               : '<span class="none">未识别</span>') +
+        (p.deck ? '<span class="mc">' + (p.cat ? ' · ' : '') + esc(p.deck) + '</span>' : '') +
+        '</div></div>' +
+      '<div class="nums"><span>分数 <b>' + (p.score ?? '—') + '</b></span>' +
+        '<span>本月 <b>' + (p.games ?? '—') + '</b> 场</span>' +
+        '<span class="win">胜率 <b>' + win + '</b></span></div>' +
+      tac + '<span class="caret">▾</span>' +
+    '</div>' +
+    '<div class="body">' +
+      (p.main && p.main.length
+        ? group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side)
+        : '<div class="muted">这副牌没有可解析的牌表（链接解不开）。</div>') +
+      '<div class="tools">' +
+        '<button class="mini" data-copy="text">复制牌表</button>' +
+        (p.link ? '<button class="mini" data-copy="link">复制牌表链接</button>' : '') +
+      '</div>' +
+    '</div>';
+}
+
+function mountBody(el, p){
+  el.querySelector('[data-copy="text"]').addEventListener('click', ev => {
+    ev.stopPropagation();
+    copy(deckText(p));
+    const b = ev.target; const t = b.textContent; b.textContent = '已复制';
+    setTimeout(() => { b.textContent = t; }, 1200);
+  });
+  const lb = el.querySelector('[data-copy="link"]');
+  if(lb) lb.addEventListener('click', ev => {
+    ev.stopPropagation();
+    copy(p.link);
+    const t = lb.textContent; lb.textContent = '已复制';
+    setTimeout(() => { lb.textContent = t; }, 1200);
+  });
+}
+
+function render(){
+  const rows = filtered();
+  const pages = Math.max(1, Math.ceil(rows.length / PER));
+  if(page > pages) page = pages;
+  const slice = rows.slice((page - 1) * PER, page * PER);
+  $('list').innerHTML = slice.map(rowHtml).join('') ||
+    '<div class="panel muted">没有匹配的玩家。</div>';
+  // 展开/收起：点标题行切换，牌表在第一次展开时才注入（100 副牌一次性画会卡）
+  $('list').querySelectorAll('.p').forEach((el, i) => {
+    const p = slice[i];
+    let done = false;
+    el.querySelector('.head').addEventListener('click', () => {
+      if(!done){ mountBody(el, p); done = true; }
+      el.classList.toggle('open');
+    });
+  });
+  const nums = [];
+  for(let i = 1; i <= pages; i++) nums.push(i);
+  $('pagesTop').innerHTML = nums.map(i =>
+    '<button data-page="' + i + '"' + (i === page ? ' class="on"' : '') + '>' + i + '</button>').join('');
+  $('pagesTop').querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { page = +b.dataset.page; render(); window.scrollTo({top:0,behavior:'smooth'}); }));
+  const txt = page + ' / ' + pages + ' 页 · ' + rows.length + ' 人';
+  $('pageText').textContent = txt;
+  $('pageText2').textContent = '第 ' + page + ' / ' + pages + ' 页';
+  $('prev').disabled = page <= 1;
+  $('next').disabled = page >= pages;
+  $('hint').textContent = key ? ('搜到 ' + rows.length + ' 人') : ('共 ' + rows.length + ' 人');
+  // 深链：#r3 或 ?rank=3 直接展开该名次（分享某人的牌表用）
+  const m = /#r(\d+)/.exec(location.hash) || /[?&]rank=(\d+)/.exec(location.search);
+  if(m){
+    const idx = slice.findIndex(x => x.rank === +(m[1] || 0));
+    if(idx >= 0){
+      const el = $('list').querySelectorAll('.p')[idx];
+      el.querySelector('.head').click();
+      setTimeout(() => {
+        const y = el.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo(0, Math.max(0, y));
+      }, 60);
+    }
+  }
+}
+
+function catOptions(){
+  const list = (D.cats || []).map(c => ({v: c.cat, t: (c.cat || '未识别') + '（' + c.n + '）'})).filter(c => c.v);
+  const unknown = (D.cats || []).find(c => !c.cat);
+  let h = '<option value="">全部分类</option>' +
+    list.map(c => '<option value="' + esc(c.v) + '">' + esc(c.t) + '</option>').join('');
+  if(unknown) h += '<option value="__none">未识别（' + unknown.n + '）</option>';
+  $('catSel').innerHTML = h;
+}
+catOptions();
+$('catSel').addEventListener('change', e => {
+  cat = e.target.value === '__none' ? '__none' : e.target.value;
+  page = 1; render();
+});
+$('q').addEventListener('input', e => { key = e.target.value.trim(); page = 1; render(); });
+$('prev').addEventListener('click', () => { if(page > 1){ page--; render(); window.scrollTo({top:0,behavior:'smooth'}); } });
+$('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
+
+const m = D.meta || {};
+$('meta').textContent = 'MyCard 前百 · 每天 ' + (m.auto_at || '12:00') + ' 自动更新 · 数据 ' + (m.generated_at || '—') +
+  (m.mc_updated_at ? '（MC ' + m.mc_updated_at + '）' : '');
+$('src').textContent = '数据来源：MyCard 前百（ygo.xyk.one 公开接口）· 分类与战术按我们自己的识别库';
+render();
+</script>
+</body>
+</html>
