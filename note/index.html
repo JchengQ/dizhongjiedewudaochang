@@ -6727,6 +6727,8 @@ button, input { font: inherit; }
     const siteTheme = localStorage.getItem('site-theme');
     if (siteTheme === 'dark') state.theme = 'night';
     else if (siteTheme === 'light') state.theme = 'day';
+    // 没在站内定过昼夜就跟随系统，跟其他页面一致
+    else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) state.theme = 'night';
   } catch (e) {}
   if (!Array.isArray(state.expandedToc)) state.expandedToc = [];
 
