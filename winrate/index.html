@@ -121,7 +121,7 @@ details p{margin:8px 0 0}
       <button class="mini" id="dirBtn" title="切换升降序">↓ 降序</button>
       <label style="margin-left:8px">Δ</label>
       <select id="deltaSel">
-        <option value="without">Δ = 摸到 − 没摸到</option>
+        <option value="without">Δ = 摸到 − 带牌没摸到</option>
         <option value="baseline">Δ = 摸到 − 全场均值</option>
       </select>
       <span class="cnt" id="cnt"></span>
@@ -150,8 +150,8 @@ details p{margin:8px 0 0}
   <div class="tablewrap" id="tblWrap">
     <table id="tblMain">
       <thead><tr>
-        <th>卡名</th><th>先手·摸到</th><th>先手·没摸到</th><th>先手 Δ</th>
-        <th>后手·摸到</th><th>后手·没摸到</th><th>后手 Δ</th><th>样本</th>
+        <th>卡名</th><th>先手·摸到</th><th>先手·带牌没摸到</th><th>先手 Δ</th>
+        <th>后手·摸到</th><th>后手·带牌没摸到</th><th>后手 Δ</th><th>样本</th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table>
@@ -181,8 +181,8 @@ details p{margin:8px 0 0}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202611292204"></script>
-<script src="../data/opening_web_art.js?v=202611292204"></script>
+<script src="../data/opening_web_data.js?v=202611292223"></script>
+<script src="../data/opening_web_art.js?v=202611292223"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -352,7 +352,7 @@ function mcCard(c){
 }
 function renderMobile(cards){
   $('mc').innerHTML=cards.length
-    ? '<div class="mc-legend">摸到 · 没摸到 · Δ</div>'+cards.map(mcCard).join('')
+    ? '<div class="mc-legend">摸到 · 带牌没摸到 · Δ</div>'+cards.map(mcCard).join('')
     : '<div class="muted" style="padding:20px;text-align:center">没有匹配的卡</div>';
 }
 function findCard(key,name){
@@ -499,10 +499,10 @@ async function renderToBlob(){
        '·'+(state.thLogic==='and'?'和':'或')+
        ' · 达标 '+eligibleCount(s)+' 张 · 先后手均值 '+
        (s?pct(s.first_win_rate)+' / '+pct(s.second_win_rate):'—'),24,64,14,'#6b7280');
-  text('Δ='+(state.deltaMode==='baseline'?'摸到−全场均值':'摸到−没摸到'),W-24,64,13,'#6b7280','right');
+  text('Δ='+(state.deltaMode==='baseline'?'摸到−全场均值':'摸到−带牌没摸到'),W-24,64,13,'#6b7280','right');
   x.fillStyle='#f3f4f6'; x.fillRect(16,80,W-32,26);
-  [[70,'卡名'],[300,'先手 摸到'],[380,'没摸到'],[460,'Δ'],
-   [560,'后手 摸到'],[640,'没摸到'],[720,'Δ'],[840,'样本']]
+  [[70,'卡名'],[300,'先手 摸到'],[380,'带牌没摸到'],[460,'Δ'],
+   [560,'后手 摸到'],[640,'带牌没摸到'],[720,'Δ'],[840,'样本']]
     .forEach(([px,t])=>text(t,px,98,13,'#4b5563','left','600'));
   const imgs=await Promise.all(rows.map(c=>loadImg(ART[c.card])));
   rows.forEach((c,i)=>{
