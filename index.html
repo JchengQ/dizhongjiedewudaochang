@@ -9,10 +9,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:#f6f7f9;color:#1f2430;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh;position:relative;isolation:isolate}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
-  background:url(assets/site_bg.webp) center center/cover no-repeat;opacity:.13}
+  background:url(assets/site_bg.webp) center center/cover no-repeat;opacity:.24}
 .wrap{max-width:860px;margin:0 auto;padding:32px 18px calc(48px + env(safe-area-inset-bottom))}
-h1{font-size:22px;margin:0 0 4px}
-.sub{color:#6b7280;font-size:13px;margin-bottom:22px}
+h1{font-size:22px;margin:0 0 22px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
 a.card{display:block;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
 a.card:hover{border-color:#2563eb;transform:translateY(-2px)}
@@ -27,7 +26,6 @@ a.card:active{transform:none}
 <body>
 <div class="wrap">
   <h1>目录</h1>
-  <div class="sub">游戏王数据工具</div>
   <div class="cards">
     <a class="card" href="note/">
       <h2>地中笔记</h2>
