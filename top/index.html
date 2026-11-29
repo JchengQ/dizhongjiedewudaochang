@@ -30,7 +30,6 @@ button.mini:disabled{opacity:.45;cursor:default}
 .deck{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .deck .cat{color:var(--ink);font-weight:600}
 .deck .none{color:var(--mute)}
-.deck .mc{color:var(--mute)}
 select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px;max-width:48vw}
 .nums{display:flex;gap:12px;font-size:12.5px;color:var(--mute);flex:0 0 auto}
 .nums b{color:var(--ink);font-weight:600}
@@ -62,7 +61,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
 }
 </style>
-<script src="../assets/site_theme.js?v=202611292330-16c480"></script>
+<script src="../assets/site_theme.js?v=202611292330-fcbb22"></script>
 </head>
 <body>
 <div class="wrap">
@@ -94,9 +93,9 @@ html[data-theme="dark"] .t{background:var(--thumb)}
     <span id="usage" data-usage="both" hidden></span>
   </div>
 </div>
-<script src="../data/top_web_data.js?v=202611292330-16c480"></script>
-<script src="../data/top_web_art.js?v=202611292330-16c480"></script>
-<script src="../assets/site_usage.js?v=202611292330-16c480" data-page="top"></script>
+<script src="../data/top_web_data.js?v=202611292330-fcbb22"></script>
+<script src="../data/top_web_art.js?v=202611292330-fcbb22"></script>
+<script src="../assets/site_usage.js?v=202611292330-fcbb22" data-page="top"></script>
 <script>
 const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
 const ART = window.TOP_ART || {};
@@ -113,7 +112,7 @@ function filtered(){
     else if(cat && (p.cat || '') !== cat) return false;
     if(!k) return true;
     return (p.name||'').toLowerCase().includes(k) ||
-      (p.cat||'').toLowerCase().includes(k) || (p.deck||'').toLowerCase().includes(k);
+      (p.cat||'').toLowerCase().includes(k);
   });
 }
 
@@ -138,7 +137,7 @@ function deckText(p){
   const part = (title, arr) => arr && arr.length
     ? '\n[' + title + ']\n' + arr.map(([cid, n]) => (NAMES[cid] || ('#' + cid)) + ' x' + n).join('\n')
     : '';
-  return p.name + ' · ' + p.deck + '\n' + (p.score ?? '') + ' 分 · 本月 ' + (p.games ?? '') +
+  return p.name + ' · ' + (p.cat || '未识别') + '\n' + (p.score ?? '') + ' 分 · 本月 ' + (p.games ?? '—') +
     ' 场 · 胜率 ' + (p.win ?? '—') + '%' + part('主卡', p.main) + part('额外', p.extra) + part('副卡', p.side);
 }
 
@@ -161,7 +160,6 @@ function rowHtml(p){
       '<div class="who"><b>' + esc(p.name) + '</b><div class="deck">' +
         (p.cat ? '<span class="cat">' + esc(p.cat) + '</span>'
                : '<span class="none">未识别</span>') +
-        (p.deck ? '<span class="mc">' + (p.cat ? ' · ' : '') + '站点自报：' + esc(p.deck) + '</span>' : '') +
         '</div></div>' +
       '<div class="nums"><span>分数 <b>' + (p.score ?? '—') + '</b></span>' +
         '<span>本月 <b>' + (p.games ?? '—') + '</b> 场</span>' +
@@ -256,10 +254,10 @@ $('prev').addEventListener('click', () => { if(page > 1){ page--; render(); wind
 $('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
 
 const m = D.meta || {};
-$('meta').textContent = '名单来自 ygo.xyk.one（第三方整理，非官方）· 每天 ' + (m.auto_at || '12:00') +
-  ' 自动更新 · 数据 ' + (m.generated_at || '—') +
-  (m.mc_updated_at ? '（对方 ' + m.mc_updated_at + '）' : '') + ' · 分类/战术按我们自己的识别库';
-$('src').textContent = '分数、场次、胜率为对方汇总 · 分类与战术不采信对方，按我们自己的识别库';
+$('meta').textContent = 'MC 官方榜单（我们直连抓取）· 积分取官方 · 本月战绩按官方历史自行统计 · 每天 ' +
+  (m.auto_at || '12:00') + ' 自动更新 · 数据 ' + (m.generated_at || '—') +
+  ' · 分类/战术按我们自己的识别库';
+$('src').textContent = '牌表链接来自第三方站点（玩家自行分享，非官方）· 榜单/积分/战绩均不采信第三方';
 render();
 </script>
 </body>
