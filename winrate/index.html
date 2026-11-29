@@ -88,14 +88,6 @@ details p{margin:8px 0 0}
   .mc-row small{display:block;color:var(--mute);font-size:10px;line-height:1.25}
   .mc-d{text-align:right}
   .mc-legend{color:var(--mute);font-size:11px;padding:0 2px 6px}
-  #tacDonut{width:170px!important;height:170px!important}
-  #tacBody{gap:12px}
-  #tacLegend{min-width:0}
-  /* 战术矩阵：窄屏保留横滚，首列吸住 */
-  #tmTable th,#tmTable td{padding:5px 6px}
-  #tmTable tr>*:first-child{position:sticky;left:0;background:#f9fafb;z-index:2}
-  #tmTable tbody th{top:auto}
-  #tmTable thead th:first-child{z-index:3}
 }
 </style>
 </head>
@@ -166,36 +158,6 @@ details p{margin:8px 0 0}
   </div>
   <div id="mc"></div>
 
-  <div class="panel" style="margin-top:12px" id="tacPanel">
-    <div class="row" style="justify-content:space-between">
-      <div><b style="font-size:14px">前百战术分布</b>
-        <span class="muted" id="tacMeta"></span></div>
-      <span><button class="mini" id="tacImg">生成图</button>
-        <button class="mini" id="tacCopy">复制图</button>
-        <span class="muted" id="tacStatus"></span></span>
-    </div>
-    <div id="tacBody" style="display:flex;gap:22px;align-items:center;flex-wrap:wrap">
-      <canvas id="tacDonut" width="300" height="300" style="width:210px;height:210px"></canvas>
-      <div id="tacLegend" style="flex:1;min-width:240px"></div>
-    </div>
-  </div>
-
-  <div class="panel" style="margin-top:12px" id="tmPanel">
-    <div class="row" style="justify-content:space-between">
-      <div><b style="font-size:14px">战术对战胜率</b></div>
-      <span><button class="mini" id="tmMakeImg">生成图片</button>
-        <button class="mini" id="tmCopyImg">复制图片</button>
-        <span class="muted" id="tmStatus"></span></span>
-    </div>
-    <div class="row">
-      <label>口径</label><div class="seg" id="tmPopBtns"></div>
-      <label style="margin-left:14px">小局</label><div class="seg" id="tmScopeBtns"></div>
-      <label style="margin-left:14px">视角</label><div class="seg" id="tmViewBtns"></div>
-      <span class="muted" id="tmHint"></span>
-    </div>
-    <div class="tablewrap" style="max-height:none"><table id="tmTable"></table></div>
-  </div>
-
   <div class="panel" style="margin-top:12px" id="actPanel" hidden>
     <div class="row" style="justify-content:space-between">
       <div><b style="font-size:14px">对手常发动卡</b>
@@ -219,8 +181,8 @@ details p{margin:8px 0 0}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202611292113"></script>
-<script src="../data/opening_web_art.js?v=202611292113"></script>
+<script src="../data/opening_web_data.js?v=202611292204"></script>
+<script src="../data/opening_web_art.js?v=202611292204"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -228,8 +190,7 @@ const $ = id => document.getElementById(id);
 const SCOPES = {all:'全部小局', g1:'G1 主牌局', g2:'G2 换备局', g3:'G3 决胜局'};
 const DEFAULTS = {first:D ? D.meta.default_min_first : 3, second:D ? D.meta.default_min_second : 3};
 const state = {pop:'both', scope:'all', group:'', cat:'', q:'', sort:'first', desc:true,
-  minFirst:DEFAULTS.first, minSecond:DEFAULTS.second, thLogic:'and', deltaMode:'without',
-  tmScope:'all', tmView:'first'};
+  minFirst:DEFAULTS.first, minSecond:DEFAULTS.second, thLogic:'and', deltaMode:'without'};
 
 if (!D) {
   document.body.innerHTML = '<div class="wrap panel">数据未加载：确认 data/opening_web_data.js 已生成。</div>';
@@ -430,249 +391,7 @@ function renderOverview(){
         '<td>'+gs[0]+' / '+gs[1]+' 组</td></tr>';
     }).join('')+'</table>';
 }
-// ── 前百战术分布：环形图 + 图例（与 QQ「战术分布」命令同口径）──
-function renderTactics(){
-  const td=D.tactics&&D.tactics.distribution;
-  if(!td||!td.segments){$('tacPanel').hidden=true;return;}
-  const segs=td.segments,total=td.total||segs.reduce((a,s)=>a+s.n,0);
-  $('tacMeta').textContent=' · 近 '+D.meta.days+' 天 · '+esc(td.generated||'');
-  // 环形图（canvas，2× 清晰度）
-  const cv=$('tacDonut'),S=2,W=300;
-  cv.width=W*S; cv.height=W*S;
-  const x=cv.getContext('2d'); x.scale(S,S);
-  x.clearRect(0,0,W,W);
-  const cx=150,cy=150,R=126,rin=78;
-  let a=-Math.PI/2;
-  segs.forEach(s=>{
-    if(!s.n) return;
-    const b=a+s.n/total*Math.PI*2;
-    x.beginPath(); x.moveTo(cx,cy);
-    x.arc(cx,cy,R,a,b); x.closePath();
-    x.fillStyle=s.color; x.fill();
-    x.strokeStyle='#fff'; x.lineWidth=2; x.stroke();
-    a=b;
-  });
-  x.beginPath(); x.arc(cx,cy,rin,0,Math.PI*2); x.fillStyle='#fff'; x.fill();
-  x.fillStyle='#1f2430'; x.font='600 40px sans-serif'; x.textAlign='center';
-  x.fillText(String(total),cx,cy+6);
-  x.fillStyle='#6b7280'; x.font='12px sans-serif'; x.fillText('名前百玩家',cx,cy+28);
-  // 图例
-  $('tacLegend').innerHTML=segs.map(s=>
-    '<div style="display:flex;align-items:center;gap:9px;margin:5px 0">'+
-    '<span style="width:13px;height:13px;border-radius:3px;background:'+esc(s.color)+';flex:none"></span>'+
-    '<span>'+esc(s.name)+'</span>'+
-    '<span class="muted" style="margin-left:auto">'+s.n+' 人 · '+Math.round(s.n/total*100)+'%</span></div>').join('');
-}
-function tacToBlob(){
-  const td=D.tactics.distribution,segs=td.segments,total=td.total||100;
-  const W=900,H=470,S=2;
-  const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S;
-  const x=cv.getContext('2d'); x.scale(S,S);
-  x.fillStyle='#fff'; x.fillRect(0,0,W,H);
-  x.fillStyle='#2563eb'; x.fillRect(0,0,W,6);
-  const face='"Microsoft YaHei","PingFang SC",sans-serif';
-  const text=(str,px,py,size,color,align,weight)=>{
-    x.fillStyle=color; x.font=(weight?weight+' ':'')+size+'px '+face;
-    x.textAlign=align||'left'; x.fillText(String(str),px,py);
-  };
-  text('天梯前 '+total+' 名 · 战术分布',360,44,22,'#1f2430','left','600');
-  text(D.meta.days+' 天 · '+esc(td.generated||''),360,68,13,'#6b7280');
-  const cx=210,cy=245,R=150,rin=92;
-  let a=-Math.PI/2;
-  segs.forEach(s=>{
-    if(!s.n) return;
-    const b=a+s.n/total*Math.PI*2;
-    x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a,b); x.closePath();
-    x.fillStyle=s.color; x.fill(); x.strokeStyle='#fff'; x.lineWidth=2; x.stroke();
-    a=b;
-  });
-  x.beginPath(); x.arc(cx,cy,rin,0,Math.PI*2); x.fillStyle='#fff'; x.fill();
-  text(String(total),cx,cy+8,44,'#1f2430','center','600');
-  text('名前百玩家',cx,cy+30,13,'#646a73','center');
-  let ly=150;
-  segs.forEach(s=>{
-    x.fillStyle=s.color; x.fillRect(420,ly-13,16,16);
-    text(s.name,448,ly,16,'#1f2430','left','600');
-    text(s.n+' 人 · '+Math.round(s.n/total*100)+'%',448,ly+21,14,'#646a73');
-    ly+=54;
-  });
-  text('一种可能 · '+D.meta.generated_at.slice(0,10),24,H-20,12,'#9aa1ad');
-  return new Promise(res=>cv.toBlob(res,'image/png'));
-}
-$('tacImg').addEventListener('click',async()=>{
-  $('tacStatus').textContent='正在生成…';
-  try{const b=await tacToBlob(); if(!b) throw new Error('toBlob failed');
-    saveBlob(b,'战术分布_'+D.meta.generated_at.slice(0,10)+'.png');
-    $('tacStatus').textContent='已下载 PNG';
-  }catch(e){$('tacStatus').textContent='生成失败：'+e.message}
-});
-$('tacCopy').addEventListener('click',async()=>{
-  $('tacStatus').textContent='正在生成…';
-  try{const b=await tacToBlob(); if(!b) throw new Error('toBlob failed');
-    await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
-    $('tacStatus').textContent='已复制，可直接粘贴';
-  }catch(e){$('tacStatus').textContent='复制失败，请用「生成分布图」下载'}
-});
-
-// ── 战术对战胜率矩阵 ──
-// 数据源 cell[(先手战术|后手战术)] = {n, fw(先手胜)}。有序对样本彼此独立，不互补：
-// 「A先打B」与「B先打A」是两批局，胜率可以同为 70%。视角切换只是把同一批有序对
-// 换边读（后手视角 cell[(B,A)] = 1−先手胜率），不是把 (A,B) 与 (B,A) 当互补。
-const TM_SCOPES = {all:'全部小局', g1:'G1 主牌局', g2:'G2 换备局', g3:'G3 决胜局'};
-function tmData(){
-  const m=D.tactics&&D.tactics.matchup;
-  return (m&&m.pops&&m.pops[state.pop]&&m.pops[state.pop].scopes[state.tmScope])||null;
-}
-function tmCell(a,b){
-  const s=tmData(); if(!s) return null;
-  const c=s.cells[a+'|'+b];
-  if(!c||!c.n) return null;
-  // 先手视角：行=a(先手) 列=b(后手)，值=先手胜率；后手视角：换边读同一批局。
-  return state.tmView==='first'
-    ? {n:c.n, wins:c.fw, rate:c.fw/c.n}
-    : {n:c.n, wins:c.n-c.fw, rate:(c.n-c.fw)/c.n};
-}
-function tmViewCell(a,b){
-  // 表格恒显示「行=我方战术，列=对手战术」。先手视角我方先手，后手视角我方后手。
-  return state.tmView==='first' ? tmCell(a,b) : tmCell(b,a);
-}
-function tmColor(rate){
-  if(rate==null) return '#fafafa';
-  if(rate>=.55) return 'rgba(198,40,40,'+(0.12+Math.min(0.33,(rate-.5)*1.1))+')';
-  if(rate<=.45) return 'rgba(27,127,75,'+(0.12+Math.min(0.33,(.5-rate)*1.1))+')';
-  return '#f3f4f6';
-}
-function tmRateHTML(c){
-  if(!c) return '<span class="muted">—</span><small>没数据</small>';
-  const col=c.rate>=.55?'up':(c.rate<=.45?'down':'');
-  const ci=wilson(c.wins,c.n);
-  return '<b class="'+col+'">'+Math.round(c.rate*100)+'%</b><small>'+
-    (ci?Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100)+' · ':'')+c.n+' 局</small>';
-}
-// 总胜率：行=我方战术 a，对所有对手 b 的胜局/总局加权（同一视角），不是各格简单平均。
-function tmTotal(a){
-  const s=tmData(); if(!s) return null;
-  let win=0,tot=0;
-  s.tactics.forEach(b=>{
-    const c=tmViewCell(a,b);
-    if(c){win+=c.rate*c.n; tot+=c.n;}
-  });
-  return tot?{n:tot,rate:win/tot,wins:Math.round(win)}:null;
-}
-function renderTacticMatchup(){
-  const s=tmData(), pane=$('tmPanel');
-  if(!s||!s.tactics||s.tactics.length<2){pane.hidden=true;return;}
-  pane.hidden=false;
-  const ts=s.tactics;
-  $('tmPopBtns').innerHTML=Object.entries(D.pops).map(([k,p])=>
-    '<button data-k="'+k+'" class="'+(state.pop===k?'on':'')+'">'+
-    (k==='both'?'双方前百':'一方前百')+'</button>').join('');
-  $('tmScopeBtns').innerHTML=Object.entries(TM_SCOPES).map(([k,v])=>
-    '<button data-k="'+k+'" class="'+(state.tmScope===k?'on':'')+'">'+v+'</button>').join('');
-  $('tmViewBtns').innerHTML=[['first','行=先手方'],['second','行=后手方']].map(([k,v])=>
-    '<button data-k="'+k+'" class="'+(state.tmView===k?'on':'')+'">'+v+'</button>').join('');
-  $('tmHint').textContent=(s.first_rate!=null?'本批先手 '+Math.round(s.first_rate*100)+'% · ':'')+
-    '红≥55% 绿≤45%';
-  let h='<thead><tr><th>我\\敌</th>'+ts.map(t=>'<th>'+esc(t)+'</th>').join('')+
-    '<th style="background:#eef2ff">总胜率</th></tr></thead><tbody>';
-  ts.forEach(a=>{
-    h+='<tr><th>'+esc(a)+'</th>';
-    ts.forEach(b=>{
-      const c=tmViewCell(a,b);
-      h+='<td style="text-align:center;background:'+tmColor(c&&c.rate)+'">'+tmRateHTML(c)+'</td>';
-    });
-    const t=tmTotal(a);
-    h+='<td style="text-align:center;background:#eef2ff;border-left:2px solid #c7d2fe">'+
-      tmRateHTML(t)+'</td></tr>';
-  });
-  $('tmTable').innerHTML=h+'</tbody>';
-}
-async function tmToBlob(){
-  const s=tmData(), ts=s.tactics, n=ts.length;
-  const CW=140,CH=78,LEFT=150,TOP=104,BOT=58,W=LEFT+20+(n+1)*CW+20,H=TOP+n*CH+BOT,S=2;
-  const cv=document.createElement('canvas'); cv.width=W*S; cv.height=H*S;
-  const x=cv.getContext('2d'); x.scale(S,S);
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  x.fillStyle='#2563eb';x.fillRect(0,0,W,6);
-  const face='"Microsoft YaHei","PingFang SC",sans-serif';
-  const text=(str,px,py,size,color,align,weight)=>{
-    x.fillStyle=color;x.font=(weight?weight+' ':'')+size+'px '+face;
-    x.textAlign=align||'left';x.fillText(String(str),px,py);
-  };
-  const who=state.tmView==='first'?'先手':'后手';
-  text('战术对战胜率 · 我方'+who+'视角',24,42,22,'#1f2430','left','600');
-  text(D.pops[state.pop].label+' · '+TM_SCOPES[state.tmScope]+' · '+s.n_duels+
-    ' 局 · '+D.meta.days+'天（'+esc(s.since||(D.tactics.matchup||{}).since||'')+' 起）',
-    24,68,13,'#6b7280');
-  text(s.first_rate!=null?'该样本先手整体 '+Math.round(s.first_rate*100)+'%':'',
-    24,88,12,'#9aa1ad');
-    text('本地观战实录·非官方',W-24,68,12,'#9aa1ad','right');
-  x.fillStyle='#f3f4f6';x.fillRect(LEFT,TOP-30,n*CW,26);
-  x.fillStyle='#eef2ff';x.fillRect(LEFT+n*CW,TOP-30,CW,26);
-  text('我\\敌',LEFT+CW/2,TOP-12,12,'#4b5563','center','600');
-  ts.forEach((t,j)=>text(t.length>9?t.slice(0,8)+'…':t,LEFT+j*CW+CW/2,TOP-12,12,'#4b5563','center','600'));
-  text('总胜率',LEFT+n*CW+CW/2,TOP-12,12,'#3730a3','center','600');
-  ts.forEach((a,i)=>{
-    const y=TOP+i*CH;
-    x.fillStyle='#f3f4f6';x.fillRect(16,y,LEFT-24,CH);
-    text(a.length>9?a.slice(0,8)+'…':a,LEFT-12,y+CH/2+5,13,'#1f2430','right','600');
-    ts.forEach((b,j)=>{
-      const c=tmViewCell(a,b),px=LEFT+j*CW;
-      x.fillStyle=c&&c.rate!=null?tmColor(c.rate):'#fafafa';
-      x.fillRect(px,y,CW,CH);
-      if(c){
-        text(Math.round(c.rate*100)+'%',px+CW/2,y+30,18,
-          c.rate>=.55?'#c62828':(c.rate<=.45?'#1b7f4b':'#1f2430'),'center','700');
-        const ci=wilson(c.wins,c.n);
-        if(ci) text(Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100),px+CW/2,y+50,11,'#9aa1ad','center');
-        text(c.n+' 局',px+CW/2,y+(ci?66:50),11,'#9aa1ad','center');
-      }else{
-        text('—',px+CW/2,y+36,18,'#9aa1ad','center');
-        text('没数据',px+CW/2,y+60,11,'#9aa1ad','center');
-      }
-    });
-    const tot=tmTotal(a),px=LEFT+n*CW;
-    x.fillStyle='#eef2ff';x.fillRect(px,y,CW,CH);
-    if(tot){
-      text(Math.round(tot.rate*100)+'%',px+CW/2,y+30,18,
-        tot.rate>=.55?'#c62828':(tot.rate<=.45?'#1b7f4b':'#1f2430'),'center','700');
-      const ci=wilson(tot.wins,tot.n);
-      if(ci) text(Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100),px+CW/2,y+50,11,'#9aa1ad','center');
-      text(tot.n+' 局',px+CW/2,y+(ci?66:50),11,'#9aa1ad','center');
-    }else{
-      text('—',px+CW/2,y+36,18,'#9aa1ad','center');
-      text('没数据',px+CW/2,y+60,11,'#9aa1ad','center');
-    }
-  });
-  text('一种可能 · 区间=Wilson 95% · 先后不互补 · '+D.meta.generated_at.slice(0,10),24,H-20,12,'#9aa1ad');
-  return await new Promise(res=>cv.toBlob(res,'image/png'));
-}
-$('tmMakeImg').addEventListener('click',async()=>{
-  if(!tmData()) return;
-  $('tmStatus').textContent='正在生成…';
-  try{const b=await tmToBlob();if(!b)throw new Error('toBlob failed');
-    saveBlob(b,'战术对战胜率_'+(state.pop==='both'?'双方前百':'任一方前百')+'_'+
-      state.tmScope+'_'+(state.tmView==='first'?'先手':'后手')+'_'+
-      D.meta.generated_at.slice(0,10)+'.png');
-    $('tmStatus').textContent='已下载 PNG';
-  }catch(e){$('tmStatus').textContent='生成失败：'+e.message}
-});
-$('tmCopyImg').addEventListener('click',async()=>{
-  if(!tmData()) return;
-  $('tmStatus').textContent='正在生成…';
-  try{const b=await tmToBlob();if(!b)throw new Error('toBlob failed');
-    await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
-    $('tmStatus').textContent='已复制，可直接粘贴';
-  }catch(e){$('tmStatus').textContent='复制失败，请用「生成图片」下载'}
-});
-$('tmPopBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
-  state.pop=b.dataset.k;renderAll()});
-$('tmScopeBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
-  state.tmScope=b.dataset.k;renderTacticMatchup()});
-$('tmViewBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
-  state.tmView=b.dataset.k;renderTacticMatchup()});
-
-function renderAll(){renderSegs();renderGroups();renderMeta();renderCompare();renderTable();renderOverview();renderTactics();renderTacticMatchup();renderActivate()}
+function renderAll(){renderSegs();renderGroups();renderMeta();renderCompare();renderTable();renderOverview();renderActivate()}
 
 // ── 对手常发动卡：录像回放 CHAIN 事件（发动率为下限）；样本不足回退带卡率 ──
 let actCur='';
