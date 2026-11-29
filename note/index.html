@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="day">
+<html lang="zh-CN" data-theme="light">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -24,7 +24,7 @@
   --added-bg: rgba(46, 125, 70, 0.12);
   --added: #2e7d46;
 }
-[data-theme="night"] {
+[data-theme="dark"] {
   --bg: #171513;
   --paper: #201d1a;
   --ink: #ece6db;
@@ -508,8 +508,8 @@ button, input { font: inherit; }
   outline: 2px solid var(--update);
   outline-offset: 1px;
 }
-[data-theme="night"] .reader mark { background: #7a5b16; }
-[data-theme="night"] .reader mark.current { background: #c47a20; }
+[data-theme="dark"] .reader mark { background: #7a5b16; }
+[data-theme="dark"] .reader mark.current { background: #c47a20; }
 .search-hit {
   font-size: 0.8rem;
   color: var(--muted);
@@ -526,7 +526,7 @@ button, input { font: inherit; }
 .overlay { display: none; }
 .change-nav {
   position: fixed;
-  right: 1.1rem;
+  right: calc(1.1rem + 46px); /* 给右下角的统一日夜按钮让位 */
   bottom: 1.1rem;
   display: none;
   gap: 0.4rem;
@@ -586,7 +586,6 @@ button, input { font: inherit; }
         <input id="search" type="search" placeholder="回车搜索 · ↑↓切换" />
         <div class="search-hit" id="searchHit"></div>
         <div class="tools">
-          <button type="button" id="themeBtn" title="切换日夜">日/夜</button>
           <button type="button" id="fontDown" title="缩小字体">A-</button>
           <button type="button" id="fontUp" title="放大字体">A+</button>
           <button type="button" id="topBtn" title="回到当前页顶部">顶部</button>
@@ -6715,30 +6714,19 @@ button, input { font: inherit; }
   let changeCursor = -1;
 
   const state = Object.assign({
-    theme: 'day',
     fontSize: 17,
     scroll: 0,
     dismissedUpdateBuild: '',
     clearedUpdateBuild: '',
     expandedToc: [],
   }, JSON.parse(localStorage.getItem(storageKey) || '{}'));
-  // 全站日夜偏好（其他页面用 site-theme = light/dark），进笔记页时沿用；没有则按笔记自己的记录
-  try {
-    const siteTheme = localStorage.getItem('site-theme');
-    if (siteTheme === 'dark') state.theme = 'night';
-    else if (siteTheme === 'light') state.theme = 'day';
-    // 没在站内定过昼夜就跟随系统，跟其他页面一致
-    else if (window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches) state.theme = 'night';
-  } catch (e) {}
+  // 昼夜统一归 site_theme.js 管（data-theme=light|dark + 右下角按钮 + site-theme 记忆），
+  // 本页只留字体/滚动这些自己的状态。
   if (!Array.isArray(state.expandedToc)) state.expandedToc = [];
 
   function save() {
     state.scroll = window.scrollY;
     localStorage.setItem(storageKey, JSON.stringify(state));
-  }
-
-  function applyTheme() {
-    root.dataset.theme = state.theme === 'night' ? 'night' : 'day';
   }
 
   function applyFont() {
@@ -6954,12 +6942,6 @@ button, input { font: inherit; }
 
   document.getElementById('menuBtn').addEventListener('click', () => setSidebar(true));
   overlay.addEventListener('click', () => setSidebar(false));
-  document.getElementById('themeBtn').addEventListener('click', () => {
-    state.theme = state.theme === 'night' ? 'day' : 'night';
-    applyTheme();
-    save();
-    try { localStorage.setItem('site-theme', state.theme === 'night' ? 'dark' : 'light'); } catch (e) {}
-  });
   document.getElementById('fontUp').addEventListener('click', () => {
     state.fontSize = Math.min(24, state.fontSize + 1);
     applyFont();
@@ -7286,7 +7268,6 @@ button, input { font: inherit; }
     }
   }
 
-  applyTheme();
   applyFont();
   applyTocExpandedState();
   showPanel('toc');
