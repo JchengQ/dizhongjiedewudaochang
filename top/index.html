@@ -62,7 +62,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .tiles{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
 }
 </style>
-<script src="../assets/site_theme.js?v=202611292330-a7e0ae"></script>
+<script src="../assets/site_theme.js?v=202611292330-16c480"></script>
 </head>
 <body>
 <div class="wrap">
@@ -94,9 +94,9 @@ html[data-theme="dark"] .t{background:var(--thumb)}
     <span id="usage" data-usage="both" hidden></span>
   </div>
 </div>
-<script src="../data/top_web_data.js?v=202611292330-a7e0ae"></script>
-<script src="../data/top_web_art.js?v=202611292330-a7e0ae"></script>
-<script src="../assets/site_usage.js?v=202611292330-a7e0ae" data-page="top"></script>
+<script src="../data/top_web_data.js?v=202611292330-16c480"></script>
+<script src="../data/top_web_art.js?v=202611292330-16c480"></script>
+<script src="../assets/site_usage.js?v=202611292330-16c480" data-page="top"></script>
 <script>
 const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
 const ART = window.TOP_ART || {};
@@ -161,7 +161,7 @@ function rowHtml(p){
       '<div class="who"><b>' + esc(p.name) + '</b><div class="deck">' +
         (p.cat ? '<span class="cat">' + esc(p.cat) + '</span>'
                : '<span class="none">未识别</span>') +
-        (p.deck ? '<span class="mc">' + (p.cat ? ' · ' : '') + 'MC 自报：' + esc(p.deck) + '</span>' : '') +
+        (p.deck ? '<span class="mc">' + (p.cat ? ' · ' : '') + '站点自报：' + esc(p.deck) + '</span>' : '') +
         '</div></div>' +
       '<div class="nums"><span>分数 <b>' + (p.score ?? '—') + '</b></span>' +
         '<span>本月 <b>' + (p.games ?? '—') + '</b> 场</span>' +
@@ -256,9 +256,10 @@ $('prev').addEventListener('click', () => { if(page > 1){ page--; render(); wind
 $('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
 
 const m = D.meta || {};
-$('meta').textContent = 'MyCard 前百 · 每天 ' + (m.auto_at || '12:00') + ' 自动更新 · 数据 ' + (m.generated_at || '—') +
-  (m.mc_updated_at ? '（MC ' + m.mc_updated_at + '）' : '') + ' · 分类按我们自己的识别库';
-$('src').textContent = '数据来源：MyCard 前百（ygo.xyk.one 公开接口）· 分类与战术按我们自己的识别库';
+$('meta').textContent = '名单来自 ygo.xyk.one（第三方整理，非官方）· 每天 ' + (m.auto_at || '12:00') +
+  ' 自动更新 · 数据 ' + (m.generated_at || '—') +
+  (m.mc_updated_at ? '（对方 ' + m.mc_updated_at + '）' : '') + ' · 分类/战术按我们自己的识别库';
+$('src').textContent = '分数、场次、胜率为对方汇总 · 分类与战术不采信对方，按我们自己的识别库';
 render();
 </script>
 </body>
