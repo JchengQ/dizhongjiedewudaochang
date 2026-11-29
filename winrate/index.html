@@ -227,7 +227,7 @@ function deltaValue(c,seat){
 function deltaHTML(c,seat){
   const v=deltaValue(c,seat);
   if(v==null||v===undefined||Math.abs(v)<0.00005) return '<span class="muted">—</span>';
-  return '<span class="'+(v>0?'up':'down')+'">'+(v>0?'+':'')+(v*100).toFixed(1)+'pp</span>';
+  return '<span class="'+(v>0?'up':'down')+'">'+(v>0?'+':'')+(v*100).toFixed(1)+'%</span>';
 }
 function cell(rate,n,wins){
   const ci=wilson(wins,n);
@@ -522,7 +522,7 @@ async function renderToBlob(){
     const col=(px,v,dvKey)=>{
       if(dvKey){
         const dv=deltaValue(c,dvKey);
-        text(dv==null?'—':(dv>0?'+':'')+(dv*100).toFixed(1)+'pp',px,y+30,15,
+        text(dv==null?'—':(dv>0?'+':'')+(dv*100).toFixed(1)+'%',px,y+30,15,
              dv==null?'#9aa1ad':(dv>0?'#c62828':dv<0?'#1b7f4b':'#9aa1ad'),'left','600');
         text((v.n||0)+'/'+(v.n_without||0),px,y+52,12,'#9aa1ad');
       }else{
