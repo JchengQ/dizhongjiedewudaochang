@@ -41,13 +41,17 @@ select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--in
 .p.open .body{display:block}
 .gt{font-size:12px;color:var(--mute);margin:8px 0 6px}
 .gt b{color:var(--ink);font-size:12.5px}
-.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
-.t{position:relative;background:var(--thumb);border-radius:7px;overflow:hidden;text-align:center}
+/* 10 张一行；一张卡放几张就重复画几张图（不再用 ×N 角标） */
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.t{position:relative;background:var(--thumb);border-radius:6px;overflow:hidden;text-align:center}
 .t img{display:block;width:100%;height:auto;aspect-ratio:64/92;object-fit:cover}
-.t .ph{aspect-ratio:64/92;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:16px}
-.tn{font-size:11px;line-height:1.25;padding:3px 4px 5px;color:var(--ink);word-break:break-all}
-.t .q{position:absolute;right:3px;top:3px;background:rgba(0,0,0,.62);color:#fff;font-size:11px;border-radius:5px;padding:0 4px}
+.t .ph{aspect-ratio:64/92;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.tn{font-size:10.5px;line-height:1.2;padding:2px 2px 3px;color:var(--ink);word-break:break-all}
 .tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ydke{display:none;gap:6px;margin-top:8px;align-items:center}
+.ydke.on{display:flex}
+.ydke input{flex:1 1 auto;min-width:0;font:12px/1.4 ui-monospace,Consolas,monospace;padding:6px 8px;
+  border:1px solid var(--line);border-radius:7px;background:var(--ctrl);color:var(--ink)}
 .foot{margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12px}
 html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
   --up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#222834;--chip:#232c3d;--chipink:#a9bcff}
@@ -58,7 +62,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .head{gap:8px;padding:9px 10px;align-items:flex-start;flex-wrap:wrap}
   .nums{order:3;flex-basis:100%;gap:10px;font-size:12px}
   .tac{order:2}
-  .tiles{grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:6px}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 }
 </style>
 <script src="../assets/site_theme.js?v=202611292330-fcbb22"></script>
@@ -116,21 +120,57 @@ function filtered(){
   });
 }
 
-function tile(cid, n){
+function tile(cid){
   const name = NAMES[cid] || ('#' + cid);
   const art = ART[cid];
   const img = art
     ? '<img loading="lazy" src="' + art + '" alt="' + esc(name) + '">'
     : '<div class="ph">' + esc(name.slice(0,1)) + '</div>';
   return '<div class="t" title="' + esc(name) + '">' + img +
-    '<span class="q">×' + n + '</span><div class="tn">' + esc(name) + '</div></div>';
+    '<div class="tn">' + esc(name) + '</div></div>';
+}
+
+// 张数 = 画几张图：一副主卡 40 张就老老实实排 40 张卡图（10 张一行）
+function expand(arr){
+  const ids = [];
+  (arr || []).forEach(x => { for(let i = 0; i < (x[1] || 0); i++) ids.push(x[0]); });
+  return ids;
 }
 
 function group(title, arr){
   if(!arr || !arr.length) return '';
-  const n = arr.reduce((s, x) => s + x[1], 0);
-  return '<div class="gt">' + title + ' <b>' + n + '</b></div><div class="tiles">' +
-    arr.map(([cid, q]) => tile(cid, q)).join('') + '</div>';
+  const ids = expand(arr);
+  return '<div class="gt">' + title + ' <b>' + ids.length + '</b></div><div class="tiles">' +
+    ids.map(tile).join('') + '</div>';
+}
+
+// ── 导出：YDK 文本 / ydke 卡组码（卡号 = YGOPro passcode，小端 uint32 + 标准 base64）──
+function ydkText(p){
+  return '#created by dzjxbl.de5.net\n#main\n' + expand(p.main).join('\n') +
+    '\n#extra\n' + expand(p.extra).join('\n') +
+    '\n!side\n' + expand(p.side).join('\n') + '\n';
+}
+
+function b64ids(ids){
+  const dv = new DataView(new ArrayBuffer(ids.length * 4));
+  ids.forEach((id, i) => dv.setUint32(i * 4, id, true));
+  const u8 = new Uint8Array(dv.buffer);
+  let s = '';
+  for(let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+  return btoa(s);
+}
+
+function ydkeOf(p){
+  return 'ydke://' + b64ids(expand(p.main)) + '!' + b64ids(expand(p.extra)) + '!' +
+    b64ids(expand(p.side)) + '!';
+}
+
+function saveText(text, name){
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
 function deckText(p){
@@ -154,6 +194,7 @@ function copy(text){
 function rowHtml(p){
   const tac = p.tactic ? '<span class="tac">' + esc(p.tactic) + '</span>' : '';
   const win = p.win == null ? '—' : (p.win.toFixed(1) + '%');
+  const hasD = !!(p.main && p.main.length);
   return '<div class="p" data-rank="' + esc(p.rank) + '">' +
     '<div class="head">' +
       '<span class="rank">#' + esc(p.rank) + '</span>' +
@@ -167,30 +208,59 @@ function rowHtml(p){
       tac + '<span class="caret">▾</span>' +
     '</div>' +
     '<div class="body">' +
-      (p.main && p.main.length
+      (hasD
         ? group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side)
         : '<div class="muted">这副牌没有可解析的牌表（链接解不开）。</div>') +
       '<div class="tools">' +
-        '<button class="mini" data-copy="text">复制牌表</button>' +
-        (p.link ? '<button class="mini" data-copy="link">复制牌表链接</button>' : '') +
+        (hasD ? '<button class="mini" data-act="text">复制牌表</button>' : '') +
+        (p.link ? '<button class="mini" data-act="link">复制牌表链接</button>' : '') +
+        (hasD ? '<button class="mini" data-act="ydk">下载 .ydk</button>' +
+                '<button class="mini" data-act="ydke">卡组码</button>' : '') +
       '</div>' +
-    '</div>';
+      (hasD
+        ? '<div class="ydke"><input readonly value="' + esc(ydkeOf(p)) + '">' +
+          '<button class="mini" data-act="ydkecopy">复制</button></div>'
+        : '') +
+    '</div>' +
+  '</div>';
+}
+
+function flash(btn, text){
+  const t = btn.textContent;
+  btn.textContent = text;
+  setTimeout(() => { btn.textContent = t; }, 1200);
 }
 
 function mountBody(el, p){
-  el.querySelector('[data-copy="text"]').addEventListener('click', ev => {
+  const t = el.querySelector('[data-act="text"]');
+  if(t) t.addEventListener('click', ev => { ev.stopPropagation(); copy(deckText(p)); flash(t, '已复制'); });
+  const lb = el.querySelector('[data-act="link"]');
+  if(lb) lb.addEventListener('click', ev => { ev.stopPropagation(); copy(p.link); flash(lb, '已复制'); });
+  const yk = el.querySelector('[data-act="ydk"]');
+  if(yk) yk.addEventListener('click', ev => {
     ev.stopPropagation();
-    copy(deckText(p));
-    const b = ev.target; const t = b.textContent; b.textContent = '已复制';
-    setTimeout(() => { b.textContent = t; }, 1200);
+    const who = String(p.rank) + '-' + String(p.name || 'deck').replace(/[\\/:*?"<>|\s]+/g, '_');
+    saveText(ydkText(p), who + '.ydk');
+    flash(yk, '已下载');
   });
-  const lb = el.querySelector('[data-copy="link"]');
-  if(lb) lb.addEventListener('click', ev => {
-    ev.stopPropagation();
-    copy(p.link);
-    const t = lb.textContent; lb.textContent = '已复制';
-    setTimeout(() => { lb.textContent = t; }, 1200);
-  });
+  const code = el.querySelector('[data-act="ydke"]');
+  const box = el.querySelector('.ydke');
+  if(code && box){
+    code.addEventListener('click', ev => {
+      ev.stopPropagation();
+      box.classList.toggle('on');
+      if(box.classList.contains('on')){
+        const i = box.querySelector('input');
+        i.focus(); i.select();
+      }
+    });
+    const cp = box.querySelector('[data-act="ydkecopy"]');
+    cp.addEventListener('click', ev => {
+      ev.stopPropagation();
+      copy(box.querySelector('input').value);
+      flash(cp, '已复制');
+    });
+  }
 }
 
 function render(){
