@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f6f7f9">
 <title>卡组数据</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3;--totalbg:#eef2ff;--totalline:#c7d2fe}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 .wrap{max-width:1380px;margin:0 auto;padding:22px 20px 60px}
@@ -17,15 +18,15 @@ h1{font-size:21px;margin:0 0 4px}
 .row:last-child{margin-bottom:0}
 .row>label{color:var(--mute);font-size:12px;min-width:34px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#fff}
-button.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer}
+button.mini{border:1px solid var(--line);background:var(--ctrl);border-radius:7px;padding:5px 10px;cursor:pointer}
 table{width:100%;border-collapse:collapse;background:var(--card)}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:#f9fafb;z-index:2}
+th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--thead);z-index:2}
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:3}
-th:first-child{background:#f9fafb;z-index:4}
+th:first-child{background:var(--thead);z-index:4}
 td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
 .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
 @media (max-width:1100px){.tablewrap{max-height:64vh}}
@@ -44,7 +45,12 @@ td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
   #tacBody{gap:12px}
   #tacLegend{min-width:0}
 }
+/* 夜间：只换配色，版式不变 */
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;
+  --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c;
+  --totalbg:rgba(99,102,241,.18);--totalline:rgba(129,140,248,.55)}
 </style>
+<script src="../assets/site_theme.js?v=202611292223"></script>
 </head>
 <body>
 <div class="wrap">
@@ -91,6 +97,7 @@ td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
     </div>
     <div class="tablewrap" style="max-height:none"><table id="tmTable"></table></div>
   </div>
+  <div class="muted" id="usage" hidden style="margin-top:14px;text-align:right"></div>
 </div>
 
 <script src="../data/deck_web_data.js?v=202611292223"></script>
@@ -110,11 +117,11 @@ function saveBlob(blob,name){
   setTimeout(()=>URL.revokeObjectURL(u),1000);
 }
 function colorOf(rate,blue){
-  if(rate==null) return '#fafafa';
+  if(rate==null) return 'rgba(127,127,127,.10)';
   const hi=blue?'#428bca':'#c62828', lo=blue?'#378ADD':'#1b7f4b';
   if(rate>=(blue?.55:.55)) return 'rgba('+(blue?'66,139,202':'198,40,40')+','+(0.12+Math.min(0.33,(rate-.5)*1.1))+')';
   if(rate<=.45) return 'rgba('+(blue?'66,139,202':'27,127,75')+','+(0.12+Math.min(0.33,(.5-rate)*1.1))+')';
-  return '#f3f4f6';
+  return 'rgba(127,127,127,.10)';
 }
 $('meta').textContent='近 '+D.meta.days+' 天 · '+esc(D.meta.generated_at||'');
 
@@ -224,19 +231,21 @@ function renderTactics(){
   cv.width=W*S; cv.height=W*S;
   const x=cv.getContext('2d'); x.scale(S,S);
   x.clearRect(0,0,W,W);
+  const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const cCard=cssv('--card')||'#fff', cInk=cssv('--ink')||'#1f2430', cMute=cssv('--mute')||'#6b7280';
   const cx=150,cy=150,R=126,rin=78;
   let a=-Math.PI/2;
   segs.forEach(s=>{
     if(!s.n) return;
     const b=a+s.n/total*Math.PI*2;
     x.beginPath(); x.moveTo(cx,cy); x.arc(cx,cy,R,a,b); x.closePath();
-    x.fillStyle=s.color; x.fill(); x.strokeStyle='#fff'; x.lineWidth=2; x.stroke();
+    x.fillStyle=s.color; x.fill(); x.strokeStyle=cCard; x.lineWidth=2; x.stroke();
     a=b;
   });
-  x.beginPath(); x.arc(cx,cy,rin,0,Math.PI*2); x.fillStyle='#fff'; x.fill();
-  x.fillStyle='#1f2430'; x.font='600 40px sans-serif'; x.textAlign='center';
+  x.beginPath(); x.arc(cx,cy,rin,0,Math.PI*2); x.fillStyle=cCard; x.fill();
+  x.fillStyle=cInk; x.font='600 40px sans-serif'; x.textAlign='center';
   x.fillText(String(total),cx,cy+6);
-  x.fillStyle='#6b7280'; x.font='12px sans-serif'; x.fillText('名前百玩家',cx,cy+28);
+  x.fillStyle=cMute; x.font='12px sans-serif'; x.fillText('名前百玩家',cx,cy+28);
   $('tacLegend').innerHTML=segs.map(s=>
     '<div style="display:flex;align-items:center;gap:9px;margin:5px 0">'+
     '<span style="width:13px;height:13px;border-radius:3px;background:'+esc(s.color)+';flex:none"></span>'+
@@ -338,13 +347,13 @@ function renderTm(){
   $('tmHint').textContent=(s.first_rate!=null?'本批先手 '+Math.round(s.first_rate*100)+'% · ':'')+
     '红≥55% 绿≤45% · 先后不互补';
   let h='<thead><tr><th>我\\敌</th>'+ts.map(t=>'<th>'+esc(t)+'</th>').join('')+
-    '<th style="background:#eef2ff">总胜率</th></tr></thead><tbody>';
+    '<th style="background:var(--totalbg)">总胜率</th></tr></thead><tbody>';
   ts.forEach(a=>{
     h+='<tr><th>'+esc(a)+'</th>';
     ts.forEach(b=>{const c=tmViewCell(a,b);
       h+='<td style="text-align:center;background:'+colorOf(c&&c.rate,false)+'">'+tmRateHTML(c)+'</td>'});
     const t=tmTotal(a);
-    h+='<td style="text-align:center;background:#eef2ff;border-left:2px solid #c7d2fe">'+
+    h+='<td style="text-align:center;background:var(--totalbg);border-left:2px solid var(--totalline)">'+
       tmRateHTML(t)+'</td></tr>';
   });
   $('tmTable').innerHTML=h+'</tbody>';
@@ -433,6 +442,8 @@ $('tmViewBtns').addEventListener('click',e=>{const b=e.target.closest('button[da
 
 if(!D){document.body.innerHTML='<div class="wrap panel">数据未加载：确认 data/deck_web_data.js 已生成。</div>'}
 else{renderMu();renderTactics();renderTm()}
+if(D) document.addEventListener('themechange',()=>renderTactics());
 </script>
+<script src="../assets/site_usage.js?v=202611292223" data-page="deck"></script>
 </body>
 </html>

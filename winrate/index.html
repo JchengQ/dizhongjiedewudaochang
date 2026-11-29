@@ -6,7 +6,8 @@
 <meta name="theme-color" content="#f6f7f9">
 <title>起手单卡胜率查询</title>
 <style>
-:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b}
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 .wrap{max-width:1380px;margin:0 auto;padding:22px 20px 60px}
@@ -17,27 +18,27 @@ h1{font-size:21px;margin:0 0 4px}
 .row:last-child{margin-bottom:0}
 .row>label{color:var(--mute);font-size:12px;min-width:34px}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;background:#fff;color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
+.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#fff}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
-select,input{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:#fff;color:var(--ink);font-size:13px}
+select,input{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--ctrl);color:var(--ink);font-size:13px}
 /* min-width 只给找卡框：写在 input 上会把 width:60px 的门槛框也撑到 220px */
 #q{min-width:220px}
-button.mini{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 10px;cursor:pointer}
+button.mini{border:1px solid var(--line);background:var(--ctrl);border-radius:7px;padding:5px 10px;cursor:pointer}
 .meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
 .meta b{font-weight:600}
 .cnt{margin-left:auto;color:var(--mute);font-size:12px}
 table{width:100%;border-collapse:collapse;background:var(--card)}
 th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
-th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:#f9fafb;z-index:1}
+th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--thead);z-index:1}
 th:first-child,td:first-child{text-align:left}
-tbody tr:hover{background:#f3f7ff}
+tbody tr:hover{background:var(--hover)}
 td b{font-weight:600}
 td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
 .up{color:var(--up)}.down{color:var(--down)}
 .cardcell{display:flex;align-items:center;gap:9px}
-.thumb{position:relative;width:32px;height:46px;flex:none;border-radius:3px;overflow:hidden;background:#eef0f3}
+.thumb{position:relative;width:32px;height:46px;flex:none;border-radius:3px;overflow:hidden;background:var(--thumb)}
 .thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
 .thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa1ad;font-size:15px}
 .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
@@ -51,8 +52,8 @@ details p{margin:8px 0 0}
 
 /* 窄屏（平板/小窗）时表格仍可用，但横滚时把卡名列吸住 */
 @media (max-width:1100px){
-  #tblMain tr>*:first-child{position:sticky;left:0;background:#fff;z-index:2}
-  #tblMain thead th:first-child{background:#f9fafb;z-index:3}
+  #tblMain tr>*:first-child{position:sticky;left:0;background:var(--card);z-index:2}
+  #tblMain thead th:first-child{background:var(--thead);z-index:3}
 }
 
 /* ── 手机：主表 8 列横滚不友好，改为卡片列表（同一份数据、同一套 cell/delta）── */
@@ -81,7 +82,7 @@ details p{margin:8px 0 0}
   .mc-name{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mc-n{flex:none;color:var(--mute);font-size:11px}
   .mc-row{display:grid;grid-template-columns:28px 1fr 1fr 56px;align-items:center;gap:4px;
-    padding:5px 0;border-top:1px solid #f1f2f5}
+    padding:5px 0;border-top:1px solid var(--line)}
   .mc-row:first-of-type{border-top:0}
   .mc-seat{color:var(--mute);font-size:11px}
   .mc-row>span>b{font-size:13px}
@@ -89,7 +90,12 @@ details p{margin:8px 0 0}
   .mc-d{text-align:right}
   .mc-legend{color:var(--mute);font-size:11px;padding:0 2px 6px}
 }
+/* 夜间：只换配色，版式不变；分享图仍按白天样式输出 */
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;
+  --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
+html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
+<script src="../assets/site_theme.js?v=202611292223"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -179,6 +185,7 @@ details p{margin:8px 0 0}
       <div id="overview"></div>
     </details>
   </div>
+  <div class="muted" id="usage" hidden style="margin-top:14px;text-align:right"></div>
 </div>
 
 <script src="../data/opening_web_data.js?v=202611292223"></script>
@@ -597,5 +604,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
+<script src="../assets/site_usage.js?v=202611292223" data-page="winrate"></script>
 </body>
 </html>

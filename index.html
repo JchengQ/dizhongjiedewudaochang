@@ -6,22 +6,27 @@
 <meta name="theme-color" content="#f6f7f9">
 <title>目录</title>
 <style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--path:#9aa1ad}
 *{box-sizing:border-box}
-body{margin:0;background:#f6f7f9;color:#1f2430;font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh;position:relative;isolation:isolate}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh;position:relative;isolation:isolate}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
   background:url(assets/site_bg.webp) center center/cover no-repeat;opacity:.24}
 .wrap{max-width:860px;margin:0 auto;padding:32px 18px calc(48px + env(safe-area-inset-bottom))}
 h1{font-size:22px;margin:0 0 22px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
-a.card{display:block;background:#fff;border:1px solid #e5e7eb;border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-a.card:hover{border-color:#2563eb;transform:translateY(-2px)}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
 a.card:active{transform:none}
-.card h2{font-size:16px;margin:0 0 6px;color:#2563eb}
-.card p{margin:0;color:#6b7280;font-size:13px}
-.path{margin-top:10px;font:12px ui-monospace,Consolas,monospace;color:#9aa1ad}
-.foot{margin-top:24px;color:#9aa1ad;font-size:12px}
+.card h2{font-size:16px;margin:0 0 6px;color:var(--accent)}
+.card p{margin:0;color:var(--mute);font-size:13px}
+.path{margin-top:10px;font:12px ui-monospace,Consolas,monospace;color:var(--path);display:flex;gap:10px;flex-wrap:wrap}
+.hits{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.foot{margin-top:24px;display:flex;gap:16px;flex-wrap:wrap;color:var(--path);font-size:12px}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;--path:#7f8898}
+html[data-theme="dark"] body::before{opacity:.16}
 @media (max-width:600px){.wrap{padding:22px 14px 40px}h1{font-size:19px}a.card{padding:15px 16px}}
 </style>
+<script src="assets/site_theme.js?v=202611292223"></script>
 </head>
 <body>
 <div class="wrap">
@@ -30,20 +35,21 @@ a.card:active{transform:none}
     <a class="card" href="note/">
       <h2>地中笔记</h2>
       <p>单卡解析 · 操作细节 · 对阵经验</p>
-      <div class="path">/note/</div>
+      <div class="path"><span>/note/</span><span class="hits" data-hits="note" hidden></span></div>
     </a>
     <a class="card" href="deck/">
       <h2>卡组数据</h2>
       <p>近14天对位 · 前百战术分布 · 战术对战胜率</p>
-      <div class="path">/deck/</div>
+      <div class="path"><span>/deck/</span><span class="hits" data-hits="deck" hidden></span></div>
     </a>
     <a class="card" href="winrate/">
       <h2>起手胜率查询</h2>
       <p>单卡起手 · 分小局 · 常发动卡</p>
-      <div class="path">/winrate/</div>
+      <div class="path"><span>/winrate/</span><span class="hits" data-hits="winrate" hidden></span></div>
     </a>
   </div>
-  <div class="foot">数据版本 202611292223</div>
+  <div class="foot"><span id="ver">数据版本 202611292223</span><span id="usage" data-usage="both" hidden></span></div>
 </div>
+<script src="assets/site_usage.js?v=202611292223" data-page="home"></script>
 </body>
 </html>

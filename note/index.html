@@ -3,6 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <script src="../assets/site_theme.js?v=202611292223"></script>
   <title>地中笔记</title>
   <style>
 :root {
@@ -6721,6 +6722,12 @@ button, input { font: inherit; }
     clearedUpdateBuild: '',
     expandedToc: [],
   }, JSON.parse(localStorage.getItem(storageKey) || '{}'));
+  // 全站日夜偏好（其他页面用 site-theme = light/dark），进笔记页时沿用；没有则按笔记自己的记录
+  try {
+    const siteTheme = localStorage.getItem('site-theme');
+    if (siteTheme === 'dark') state.theme = 'night';
+    else if (siteTheme === 'light') state.theme = 'day';
+  } catch (e) {}
   if (!Array.isArray(state.expandedToc)) state.expandedToc = [];
 
   function save() {
@@ -6949,6 +6956,7 @@ button, input { font: inherit; }
     state.theme = state.theme === 'night' ? 'day' : 'night';
     applyTheme();
     save();
+    try { localStorage.setItem('site-theme', state.theme === 'night' ? 'dark' : 'light'); } catch (e) {}
   });
   document.getElementById('fontUp').addEventListener('click', () => {
     state.fontSize = Math.min(24, state.fontSize + 1);
@@ -7286,5 +7294,6 @@ button, input { font: inherit; }
   });
 })();
 </script>
+<script src="../assets/site_usage.js?v=202611292223" data-page="note"></script>
 </body>
 </html>
