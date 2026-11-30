@@ -60,7 +60,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c;
   --totalbg:rgba(99,102,241,.18);--totalline:rgba(129,140,248,.55)}
 </style>
-<script src="../assets/site_theme.js?v=202611302159-42b3bb"></script>
+<script src="../assets/site_theme.js?v=202611302215-88465d"></script>
 </head>
 <body>
 <div class="wrap">
@@ -111,7 +111,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   </div>
 </div>
 
-<script src="../data/deck_web_data.js?v=202611302159-42b3bb"></script>
+<script src="../data/deck_web_data.js?v=202611302215-88465d"></script>
 <script>
 const D = window.DECK_DATA;
 const $ = id => document.getElementById(id);
@@ -143,7 +143,7 @@ const MU_MAX = 32;
 const MU_MODES = [['all','总'],['first','先手'],['second','后手']];
 // 样本门槛只决定排序分组；格子本身照旧不设门槛，页面不再显示「x敌」字样。
 const MU_MIN_OPP = 3, MU_MIN_DUEL = 30;
-let muMode='all', muSort='n', muDir=-1, muCats=[], muPos={}, muCell={}, muDiag={},
+let muMode='all', muSort='n', muDir=-1, muCats=[], muRows=[], muPos={}, muCell={}, muDiag={},
     muAvg={}, muCnt={}, muOpp={}, muHasSeat=false;
 
 // 分段按钮只建一次、点击只切 class。
@@ -213,9 +213,11 @@ function buildMu(){
     if(va!=null&&vb!=null&&va!==vb) return (va-vb)*muDir;
     return (muCnt[b]-muCnt[a])||a.localeCompare(b,'zh');
   };
-  let cats=Object.keys(cnt).sort(cmp);
+  // 横向表头顺序固定按出场局数，排序只换竖向行顺序（用户 11-30：上面那些顺序别动）。
+  let cats=Object.keys(cnt).sort((a,b)=>(cnt[b]-cnt[a])||a.localeCompare(b,'zh'));
   Object.keys(held).sort((a,b)=>held[b]-held[a]).forEach(c=>{if(cnt[c]==null) cats.push(c)});
   muCats=cats.slice(0,MU_MAX);
+  muRows=muCats.slice().sort(cmp);
   muPos={}; muCats.forEach((c,i)=>muPos[c]=i);
   muCell={}; muDiag={};
   pairs.forEach(r=>{
@@ -238,7 +240,8 @@ function muHtml(){
   let h='<thead><tr>'+muHead('我\\敌','n','点按出场局数排序')
     +muCats.map(c=>muHead(c,'opp:'+c,'点按这一列的胜率排序（行是我方）')).join('')
     +muHead('均胜','avg','各对手胜率等权平均，内战不计；点按均胜排序')+'</tr></thead><tbody>';
-  muCats.forEach((a,i)=>{
+  muRows.forEach(a=>{
+    const i=muPos[a];
     h+='<tr><th>'+esc(a)+'</th>';
     muCats.forEach((b,j)=>{
       if(i===j){h+='<td style="text-align:center;color:#999">'+(muDiag[i]?'内战<br><small>'+muDiag[i]+'局</small>':'—')+'</td>';return}
@@ -282,8 +285,8 @@ async function muToBlob(){
   muCats.forEach((c,j)=>text((c.length>6?c.slice(0,5)+'…':c)+arrow('opp:'+c),
     LEFT+j*CW+CW/2,TOP-11,11,'#4b5563','center','600'));
   text('均胜'+arrow('avg'),LEFT+n*CW+CW/2,TOP-11,11,'#4b5563','center','600');
-  muCats.forEach((a,i)=>{
-    const y=TOP+i*CH;
+  muRows.forEach((a,r)=>{
+    const i=muPos[a], y=TOP+r*CH;
     x.fillStyle='#f3f4f6';x.fillRect(16,y,LEFT-24,CH);
     text(a.length>6?a.slice(0,5)+'…':a,LEFT-10,y+CH/2+5,12,'#1f2430','right','600');
     muCats.forEach((b,j)=>{
@@ -586,6 +589,6 @@ if(!D){document.body.innerHTML='<div class="wrap panel">数据未加载：确认
 else{renderMu();renderTactics();renderTm()}
 if(D) document.addEventListener('themechange',()=>renderTactics());
 </script>
-<script src="../assets/site_usage.js?v=202611302159-42b3bb" data-page="deck"></script>
+<script src="../assets/site_usage.js?v=202611302215-88465d" data-page="deck"></script>
 </body>
 </html>
