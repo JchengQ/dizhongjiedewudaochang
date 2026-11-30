@@ -98,7 +98,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
 html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
-<script src="../assets/site_theme.js?v=202611301507-4a5f8f"></script>
+<script src="../assets/site_theme.js?v=202611301532-d585ce"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -190,8 +190,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202611301507-4a5f8f"></script>
-<script src="../data/opening_web_art.js?v=202611301507-4a5f8f"></script>
+<script src="../data/opening_web_data.js?v=202611301532-d585ce"></script>
+<script src="../data/opening_web_art.js?v=202611301532-d585ce"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -249,11 +249,16 @@ function thumb(name){
     '" alt="" loading="lazy" onerror="this.remove()"></span>';
 }
 function isTac(g){return g==='own_tac'||g==='opp_tac'}
+// 分组键 own/opp/own_tac/opp_tac 的三个派生量只在这里解析一次：
+// 池名（groups/tactics）、侧别、类别词。别处一律调这三个，不自己 slice/_tac 后缀。
+function groupBase(g){return isTac(g)?g.slice(0,-4):g}
+function groupKind(g){return isTac(g)?'战术':''}
+function groupLabel(g,cat,sep){return (groupBase(g)==='own'?'己方':'对手')+groupKind(g)+(sep||' = ')+cat}
 function groupPool(g){return isTac(g)?D.pops[state.pop].tactics:D.pops[state.pop].groups}
 // 当前分组下的 {组名: 快照}：顶层是「全部小局」，G1/G2/G3 在 scopes 下（生成器 --group-scopes）。
 // 该小局没预算/没可比卡的组直接不收，不拿全小局的样本冒充单局。
 function groupCats(){
-  const pool=groupPool(state.group)[isTac(state.group)?state.group.slice(0,-4):state.group]||{};
+  const pool=groupPool(state.group)[groupBase(state.group)]||{};
   const out={};
   for(const k in pool){
     const v=state.scope==='all'?pool[k]:(pool[k].scopes||{})[state.scope];
@@ -266,6 +271,8 @@ function viewSnap(){
   return D.pops[state.pop].scopes[state.scope]||null;
 }
 function scopeLabel(){return SCOPES[state.scope]||SCOPES.all}
+// 当前视图的完整标题（分组 + 小局）：meta 行与分享图共用，避免两处各拼一遍。
+function viewLabel(){return state.group?groupLabel(state.group,state.cat)+' · '+scopeLabel():scopeLabel()}
 // 分段按钮只建一次、点击只切 class。
 // ⛔ 点击后不要重建 innerHTML：手机会把「点击目标已被替换」的后续点击丢掉，
 // 表现出来就是点几次才中一次（11-30 用户反馈「很多时候不能正确选择」）。
@@ -300,9 +307,7 @@ function renderMeta(){
   const s=viewSnap(), p=D.pops[state.pop];
   if(!s){$('meta').innerHTML='<span class="muted">'+
     (state.group?'该分组在 '+esc(scopeLabel())+' 没有可比数据':'没有可用数据')+'</span>';return;}
-  const label=state.group?
-    ((state.group==='own'||state.group==='own_tac')?'己方':'对手')+
-      (isTac(state.group)?'战术':'')+' = '+state.cat+' · '+scopeLabel():scopeLabel();
+  const label=viewLabel();
   const items=[
     ['范围',label],
     ['对局',nz(s.n_duels)+' 局'],
@@ -523,8 +528,7 @@ async function renderToBlob(){
     x.fillStyle=color; x.font=(weight?weight+' ':'')+size+'px '+face;
     x.textAlign=align||'left'; x.fillText(String(str),px,py);
   };
-  const label=state.group?((state.group==='own'||state.group==='own_tac')?'己方':'对手')+
-    (isTac(state.group)?'战术':'')+'='+state.cat+' · '+scopeLabel():scopeLabel();
+  const label=viewLabel();
   text('起手单卡胜率 · '+p.label+' · '+label,24,38,22,'#1f2430','left','600');
   text((s?nz(s.n_duels):'—')+'局 · 门槛 先'+state.minFirst+'/后'+state.minSecond+
        '·'+(state.thLogic==='and'?'和':'或')+
@@ -575,7 +579,7 @@ async function renderToBlob(){
 }
 function imgName(){
   return '起手胜率_'+(state.pop==='both'?'双方前百':'任一方前百')+'_'+
-    (state.group?((isTac(state.group)?'战术':'')+state.group.slice(0,-4)+state.cat):'全量')+'_'+
+    (state.group?(groupKind(state.group)+groupBase(state.group)+state.cat):'全量')+'_'+
     state.scope+'_'+
     D.meta.generated_at.slice(0,10)+'.png';
 }
@@ -629,6 +633,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
-<script src="../assets/site_usage.js?v=202611301507-4a5f8f" data-page="winrate"></script>
+<script src="../assets/site_usage.js?v=202611301532-d585ce" data-page="winrate"></script>
 </body>
 </html>
