@@ -66,7 +66,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 }
 </style>
-<script src="../assets/site_theme.js?v=202611301312-748a3a"></script>
+<script src="../assets/site_theme.js?v=202611301421-a9bce5"></script>
 </head>
 <body>
 <div class="wrap">
@@ -97,9 +97,9 @@ html[data-theme="dark"] .t{background:var(--thumb)}
     <span id="usage" data-usage="both" hidden></span>
   </div>
 </div>
-<script src="../data/top_web_data.js?v=202611301312-748a3a"></script>
-<script src="../data/top_web_art.js?v=202611301312-748a3a"></script>
-<script src="../assets/site_usage.js?v=202611301312-748a3a" data-page="top"></script>
+<script src="../data/top_web_data.js?v=202611301421-a9bce5"></script>
+<script src="../data/top_web_art.js?v=202611301421-a9bce5"></script>
+<script src="../assets/site_usage.js?v=202611301421-a9bce5" data-page="top"></script>
 <script>
 const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
 const ART = window.TOP_ART || {};
@@ -344,7 +344,7 @@ $('prev').addEventListener('click', () => { if(page > 1){ page--; render(); wind
 $('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
 
 const m = D.meta || {};
-$('meta').textContent = 'MC 官方榜单 · 每天 ' + (m.auto_at || '12:00') +
+$('meta').textContent = 'MC 官方榜单 · ' + (m.auto_at || '每小时') +
   ' 更新 · 数据 ' + (m.generated_at || '—');
 render();
 </script>
