@@ -16,9 +16,12 @@ h1{font-size:21px;margin:0 0 4px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
 .row:last-child{margin-bottom:0}
-.row>label{color:var(--mute);font-size:12px;min-width:34px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
+.row>label,.row label{color:var(--mute);font-size:12px;min-width:34px;white-space:nowrap}
+.grp{display:inline-flex;align-items:center;gap:9px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;
+  user-select:none;-webkit-user-select:none;flex-wrap:wrap}
+.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:8px 14px;cursor:pointer;
+  font-size:13px;min-height:36px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#fff}
 .seg button:disabled{opacity:.4;cursor:default}
@@ -38,7 +41,7 @@ td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
   .panel{padding:10px 11px;border-radius:8px;margin-bottom:9px}
   .row{gap:8px}
   select,input{font-size:16px;padding:7px 8px}
-  .seg button{padding:8px 9px;font-size:12.5px}
+  .seg button{padding:9px 11px;font-size:12.5px;min-height:40px}
   button.mini{padding:8px 11px}
   button,.seg button{touch-action:manipulation}
   #muTable th,#muTable td,#tmTable th,#tmTable td{padding:5px 6px}
@@ -66,7 +69,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
         <span class="muted" id="muStatus"></span></span>
     </div>
     <div class="row">
-      <label>口径</label><div class="seg" id="muModeBtns"></div>
+      <span class="grp"><label>口径</label><div class="seg" id="muModeBtns"></div></span>
       <span class="muted" id="muHint"></span>
     </div>
     <div class="tablewrap" style="max-height:none"><table id="muTable"></table></div>
@@ -93,9 +96,9 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
         <span class="muted" id="tmStatus"></span></span>
     </div>
     <div class="row">
-      <label>口径</label><div class="seg" id="tmPopBtns"></div>
-      <label style="margin-left:14px">小局</label><div class="seg" id="tmScopeBtns"></div>
-      <label style="margin-left:14px">视角</label><div class="seg" id="tmViewBtns"></div>
+      <span class="grp"><label>口径</label><div class="seg" id="tmPopBtns"></div></span>
+      <span class="grp"><label>小局</label><div class="seg" id="tmScopeBtns"></div></span>
+      <span class="grp"><label>视角</label><div class="seg" id="tmViewBtns"></div></span>
       <span class="muted" id="tmHint"></span>
     </div>
     <div class="tablewrap" style="max-height:none"><table id="tmTable"></table></div>
@@ -133,6 +136,20 @@ $('meta').textContent='近 '+D.meta.days+' 天 · '+esc(D.meta.generated_at||'')
 const MU_MAX = 32;
 const MU_MODES = [['all','总'],['first','先手'],['second','后手']];
 let muMode='all', muCats=[], muPos={}, muCell={}, muDiag={}, muHasSeat=false;
+
+// 分段按钮只建一次、点击只切 class。
+// ⛔ 不要在点击后又把容器 innerHTML 重建：手机/平板上点击目标被替换掉，后续点击会被
+// 浏览器判成「元素已消失」而丢掉，表现出来就是「点几次才中一次 / 干脆选不动」。
+function setSeg(id, items, cur){
+  const box=$(id);
+  const sig=items.map(x=>x[0]+(x[2]?':d':'')).join(',');
+  if(box.dataset.sig!==sig){
+    box.innerHTML=items.map(x=>'<button data-k="'+x[0]+'"'+(x[2]?' disabled':'')
+      +(x[3]?' title="'+x[3]+'"':'')+'>'+x[1]+'</button>').join('');
+    box.dataset.sig=sig;
+  }
+  for(const b of box.children) b.classList.toggle('on', b.dataset.k===cur);
+}
 try{                                    // 深链：?mu=first|second 直接进对应口径
   const q=new URLSearchParams(location.search).get('mu');
   if(q==='all'||q==='first'||q==='second') muMode=q;
@@ -227,9 +244,8 @@ function renderMu(){
   if(!(M.pairs||[]).length){$('muPanel').hidden=true;return}
   buildMu();
   if(!muHasSeat) muMode='all';                 // 老快照没有先后字段：只留「总」
-  $('muModeBtns').innerHTML=MU_MODES.map(([k,v])=>
-    '<button data-k="'+k+'" class="'+(muMode===k?'on':'')+'"'+
-    (k!=='all'&&!muHasSeat?' disabled title="数据还没有分先后的样本"':'')+'>'+v+'</button>').join('');
+  setSeg('muModeBtns', MU_MODES.map(([k,v])=>[k,v,k!=='all'&&!muHasSeat,
+    k!=='all'&&!muHasSeat?'数据还没有分先后的样本':'']), muMode);
   $('muMeta').textContent=' · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · 双方前百';
   $('muHint').textContent=muMode==='all'
     ? '红≥55% 蓝≤45%'
@@ -238,7 +254,13 @@ function renderMu(){
 }
 $('muModeBtns').addEventListener('click',e=>{
   const b=e.target.closest('button[data-k]'); if(!b||b.disabled) return;
-  muMode=b.dataset.k; renderMu();
+  muMode=b.dataset.k;
+  try{                                    // 口径写进 URL：刷新/分享都保持同一档
+    const u=new URL(location.href);
+    if(muMode==='all') u.searchParams.delete('mu'); else u.searchParams.set('mu',muMode);
+    history.replaceState(null,'',u.pathname+u.search+u.hash);
+  }catch(err){}
+  renderMu();
 });
 $('muImg').addEventListener('click',async()=>{
   $('muStatus').textContent='正在生成…';
@@ -373,13 +395,10 @@ function renderTm(){
   if(!s||!s.tactics||s.tactics.length<2){pane.hidden=true;return}
   pane.hidden=false;
   const ts=s.tactics;
-  $('tmPopBtns').innerHTML=Object.entries(D.tactics.matchup.pops).map(([k])=>
-    '<button data-k="'+k+'" class="'+(state.pop===k?'on':'')+'">'+
-    (k==='both'?'双方前百':'一方前百')+'</button>').join('');
-  $('tmScopeBtns').innerHTML=Object.entries(TM_SCOPES).map(([k,v])=>
-    '<button data-k="'+k+'" class="'+(state.tmScope===k?'on':'')+'">'+v+'</button>').join('');
-  $('tmViewBtns').innerHTML=[['first','行=先手方'],['second','行=后手方']].map(([k,v])=>
-    '<button data-k="'+k+'" class="'+(state.tmView===k?'on':'')+'">'+v+'</button>').join('');
+  setSeg('tmPopBtns', Object.keys(D.tactics.matchup.pops).map(k=>
+    [k, k==='both'?'双方前百':'一方前百']), state.pop);
+  setSeg('tmScopeBtns', Object.entries(TM_SCOPES), state.tmScope);
+  setSeg('tmViewBtns', [['first','行=先手方'],['second','行=后手方']], state.tmView);
   $('tmHint').textContent=(s.first_rate!=null?'本批先手 '+Math.round(s.first_rate*100)+'% · ':'')+
     '红≥55% 绿≤45% · 先后不互补';
   let h='<thead><tr><th>我\\敌</th>'+ts.map(t=>'<th>'+esc(t)+'</th>').join('')+

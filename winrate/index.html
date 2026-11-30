@@ -16,9 +16,12 @@ h1{font-size:21px;margin:0 0 4px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
 .row:last-child{margin-bottom:0}
-.row>label{color:var(--mute);font-size:12px;min-width:34px}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden}
-.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:6px 12px;cursor:pointer;font-size:13px}
+.row>label,.row label{color:var(--mute);font-size:12px;min-width:34px;white-space:nowrap}
+.grp{display:inline-flex;align-items:center;gap:9px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;
+  user-select:none;-webkit-user-select:none;flex-wrap:wrap}
+.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:8px 14px;cursor:pointer;
+  font-size:13px;min-height:36px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .seg button+button{border-left:1px solid var(--line)}
 .seg button.on{background:var(--accent);color:#fff}
 .seg button:disabled{opacity:.45;cursor:not-allowed}
@@ -68,7 +71,7 @@ details p{margin:8px 0 0}
   .row>label{min-width:0}
   /* 16px 是 iOS 不自动放大的下限；同时把控件撑到 ~36px 可点 */
   select,input{font-size:16px;padding:7px 8px}
-  .seg button{padding:8px 9px;font-size:12.5px}
+  .seg button{padding:9px 11px;font-size:12.5px;min-height:40px}
   button.mini{padding:8px 11px}
   button,.seg button{touch-action:manipulation}
   #q{min-width:0;flex:1 1 120px}
@@ -104,8 +107,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 
   <div class="panel" style="margin-top:14px">
     <div class="row">
-      <label>口径</label><div class="seg" id="popBtns"></div>
-      <label style="margin-left:14px">小局</label><div class="seg" id="scopeBtns"></div>
+      <span class="grp"><label>口径</label><div class="seg" id="popBtns"></div></span>
+      <span class="grp"><label>小局</label><div class="seg" id="scopeBtns"></div></span>
     </div>
     <div class="row">
       <label>分组</label>
@@ -253,12 +256,23 @@ function viewSnap(){
   return p.scopes[state.scope]||null;
 }
 function effectiveScope(){return state.group?'all':state.scope}
+// 分段按钮只建一次、点击只切 class。
+// ⛔ 点击后不要重建 innerHTML：手机会把「点击目标已被替换」的后续点击丢掉，
+// 表现出来就是点几次才中一次（11-30 用户反馈「很多时候不能正确选择」）。
+function setSeg(id, items, cur){
+  const box=$(id);
+  const sig=items.map(x=>x[0]+(x[2]?':d':'')).join(',');
+  if(box.dataset.sig!==sig){
+    box.innerHTML=items.map(x=>'<button data-k="'+x[0]+'"'+(x[2]?' disabled':'')+'>'
+      +x[1]+'</button>').join('');
+    box.dataset.sig=sig;
+  }
+  for(const b of box.children) b.classList.toggle('on', b.dataset.k===cur);
+}
 function renderSegs(){
-  $('popBtns').innerHTML=Object.entries(D.pops).map(([k,p])=>
-    '<button data-k="'+k+'" class="'+(state.pop===k?'on':'')+'">'+esc(p.label)+'</button>').join('');
-  $('scopeBtns').innerHTML=Object.entries(SCOPES).map(([k,v])=>
-    '<button data-k="'+k+'" class="'+(state.scope===k?'on':'')+'"'+
-    (state.group&&k!=='all'?' disabled':'')+'>'+v+'</button>').join('');
+  setSeg('popBtns', Object.keys(D.pops).map(k=>[k, esc(D.pops[k].label)]), state.pop);
+  setSeg('scopeBtns', Object.entries(SCOPES).map(([k,v])=>
+    [k, v, !!(state.group && k!=='all')]), state.scope);
 }
 function renderGroups(){
   if(!state.group){$('catSel').disabled=true;$('catSel').innerHTML='<option value="">先选分组</option>';
