@@ -98,7 +98,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
 html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
-<script src="../assets/site_theme.js?v=202611301532-d585ce"></script>
+<script src="../assets/site_theme.js?v=202611301549-aa22cb"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -114,6 +114,7 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
       <label>分组</label>
       <select id="groupSel"><option value="">全部</option><option value="own">己方是某卡组</option><option value="opp">对手是某卡组</option><option value="own_tac">己方是某战术</option><option value="opp_tac">对手是某战术</option></select>
       <select id="catSel" disabled><option value="">先选分组</option></select>
+      <span class="grp" id="mirrorGrp" hidden><label>内战</label><div class="seg" id="mirrorBtns"></div></span>
       <span class="muted" id="groupHint"></span>
     </div>
     <div class="row">
@@ -190,8 +191,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202611301532-d585ce"></script>
-<script src="../data/opening_web_art.js?v=202611301532-d585ce"></script>
+<script src="../data/opening_web_data.js?v=202611301549-aa22cb"></script>
+<script src="../data/opening_web_art.js?v=202611301549-aa22cb"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -199,7 +200,8 @@ const $ = id => document.getElementById(id);
 const SCOPES = {all:'全部小局', g1:'G1 主牌局', g2:'G2 换备局', g3:'G3 决胜局'};
 const DEFAULTS = {first:D ? D.meta.default_min_first : 3, second:D ? D.meta.default_min_second : 3};
 const state = {pop:'both', scope:'all', group:'', cat:'', q:'', sort:'first', desc:true,
-  minFirst:DEFAULTS.first, minSecond:DEFAULTS.second, thLogic:'and', deltaMode:'without'};
+  minFirst:DEFAULTS.first, minSecond:DEFAULTS.second, thLogic:'and', deltaMode:'without',
+  mirror:false};
 
 if (!D) {
   document.body.innerHTML = '<div class="wrap panel">数据未加载：确认 data/opening_web_data.js 已生成。</div>';
@@ -255,13 +257,58 @@ function groupBase(g){return isTac(g)?g.slice(0,-4):g}
 function groupKind(g){return isTac(g)?'战术':''}
 function groupLabel(g,cat,sep){return (groupBase(g)==='own'?'己方':'对手')+groupKind(g)+(sep||' = ')+cat}
 function groupPool(g){return isTac(g)?D.pops[state.pop].tactics:D.pops[state.pop].groups}
+// 只有「对手=某组」存在内战之分：己方组本来就把内战算在自己卡组里。
+function oppSide(){return !!state.group && groupBase(state.group)==='opp'}
+function useMirror(){return oppSide() && state.mirror}
+// 「含内战」= 基础表（排除内战）+ 生成器给的内战增量。
+// 增量每条只含内战行的计数，n/wins/n_without/wins_without/n_deck 全可加；
+// 率和 Δ 不能相加，必须用合成后的计数重算。这样不必存两份 opp 表。
+function addSeat(x,y){
+  x=x||{}; y=y||{};
+  const n=(x.n||0)+(y.n||0), nw=(x.n_without||0)+(y.n_without||0);
+  const w=(x.wins||0)+(y.wins||0), ww=(x.wins_without||0)+(y.wins_without||0);
+  return {n:n,n_without:nw,n_deck:(x.n_deck||0)+(y.n_deck||0),wins:w,wins_without:ww,
+    with_rate:n?w/n:null,without_rate:nw?ww/nw:null,
+    delta:(n&&nw)?w/n-ww/nw:null};
+}
+function mixRate(r1,n1,r2,n2){
+  const t=(n1||0)+(n2||0);
+  return t&&r1!=null&&r2!=null?((r1*(n1||0)+r2*(n2||0))/t):(r1!=null?r1:r2);
+}
+function mergeMirror(base,m){
+  if(!base||!m||!m.cards||!m.cards.length) return base;
+  // 必须建新对象：groupCats() 每次渲染都会调，原地改 D 里的卡表会让数字越滚越大。
+  const idx={};
+  for(const c of base.cards||[]){
+    idx[c.card]={card:c.card,categories:c.categories,
+      first:Object.assign({},c.first),second:Object.assign({},c.second)};
+  }
+  for(const c of m.cards){
+    const cur=idx[c.card];
+    if(cur){cur.first=addSeat(cur.first,c.first);cur.second=addSeat(cur.second,c.second);}
+    else idx[c.card]={card:c.card,categories:c.categories||1,
+      first:addSeat(c.first,{}),second:addSeat(c.second,{})};
+  }
+  const cards=Object.values(idx);
+  const nf=(base.n_first||0)+(m.n_first||0), ns=(base.n_second||0)+(m.n_second||0);
+  return Object.assign({},base,{
+    n_duels:(base.n_duels||0)+(m.n_duels||0),
+    n_rows:(base.n_rows||0)+(m.n_rows||0),
+    n_first:nf, n_second:ns,
+    n_mirror:(base.n_mirror||0)+(m.n_mirror||0),
+    first_win_rate:mixRate(base.first_win_rate,base.n_first,m.first_win_rate,m.n_first),
+    second_win_rate:mixRate(base.second_win_rate,base.n_second,m.second_win_rate,m.n_second),
+    n_seen:Math.max(base.n_seen||0,m.n_seen||0,cards.length),
+    n_cards:cards.length, cards:cards});
+}
 // 当前分组下的 {组名: 快照}：顶层是「全部小局」，G1/G2/G3 在 scopes 下（生成器 --group-scopes）。
 // 该小局没预算/没可比卡的组直接不收，不拿全小局的样本冒充单局。
 function groupCats(){
   const pool=groupPool(state.group)[groupBase(state.group)]||{};
-  const out={};
+  const want=useMirror(), out={};
   for(const k in pool){
-    const v=state.scope==='all'?pool[k]:(pool[k].scopes||{})[state.scope];
+    let v=state.scope==='all'?pool[k]:(pool[k].scopes||{})[state.scope];
+    if(want&&v&&v.mirror) v=mergeMirror(v,v.mirror);
     if(v&&v.cards&&v.cards.length) out[k]=v;
   }
   return out;
@@ -271,8 +318,11 @@ function viewSnap(){
   return D.pops[state.pop].scopes[state.scope]||null;
 }
 function scopeLabel(){return SCOPES[state.scope]||SCOPES.all}
-// 当前视图的完整标题（分组 + 小局）：meta 行与分享图共用，避免两处各拼一遍。
-function viewLabel(){return state.group?groupLabel(state.group,state.cat)+' · '+scopeLabel():scopeLabel()}
+// 当前视图的完整标题（分组 + 小局 + 内战口径）：meta 行与分享图共用，避免两处各拼一遍。
+function viewLabel(){
+  if(!state.group) return scopeLabel();
+  return groupLabel(state.group,state.cat)+(useMirror()?'（含内战）':'')+' · '+scopeLabel();
+}
 // 分段按钮只建一次、点击只切 class。
 // ⛔ 点击后不要重建 innerHTML：手机会把「点击目标已被替换」的后续点击丢掉，
 // 表现出来就是点几次才中一次（11-30 用户反馈「很多时候不能正确选择」）。
@@ -293,6 +343,9 @@ function renderSegs(){
   setSeg('scopeBtns', Object.entries(SCOPES).map(([k,v])=>[k, v]), state.scope);
 }
 function renderGroups(){
+  // 内战开关只在「对手=某组」出现；己方组的内部对局本来就属于自己这个卡组。
+  $('mirrorGrp').hidden=!oppSide();
+  if(oppSide()) setSeg('mirrorBtns',[['ex','排除'],['in','含']],state.mirror?'in':'ex');
   if(!state.group){$('catSel').disabled=true;$('catSel').innerHTML='<option value="">先选分组</option>';
     $('groupHint').textContent='';return;}
   const cats=Object.entries(groupCats()).sort((a,b)=>b[1].n_duels-a[1].n_duels);
@@ -301,7 +354,9 @@ function renderGroups(){
   $('catSel').innerHTML=cats.length?cats.map(([c,v])=>
     '<option value="'+esc(c)+'"'+(c===state.cat?' selected':'')+'>'+esc(c)+' · '+v.n_duels+'局/'+v.n_cards+'卡</option>').join('')
     :'<option value="">'+(state.scope==='all'?'该口径暂无分组卡表':esc(scopeLabel())+' 没有分组样本')+'</option>';
-  $('groupHint').textContent=state.group==='opp'||state.group==='opp_tac'?'对手组已排除同组内战':'';
+  const cur=cats.find(([c])=>c===state.cat);
+  // 内战局数在 meta 行里（含内战时 n_mirror>0），这里只在「没有内战可算」时说明一句。
+  $('groupHint').textContent=oppSide()&&cur&&!cur[1].mirror?'该组没有内战对局':'';
 }
 function renderMeta(){
   const s=viewSnap(), p=D.pops[state.pop];
@@ -580,6 +635,7 @@ async function renderToBlob(){
 function imgName(){
   return '起手胜率_'+(state.pop==='both'?'双方前百':'任一方前百')+'_'+
     (state.group?(groupKind(state.group)+groupBase(state.group)+state.cat):'全量')+'_'+
+    (useMirror()?'含内战_':'')+
     state.scope+'_'+
     D.meta.generated_at.slice(0,10)+'.png';
 }
@@ -611,6 +667,8 @@ $('popBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-
 $('scopeBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
   state.scope=b.dataset.k;renderAll()});
 $('groupSel').addEventListener('change',e=>{state.group=e.target.value;state.cat='';renderAll()});
+$('mirrorBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+  state.mirror=b.dataset.k==='in';renderAll()});
 $('catSel').addEventListener('change',e=>{state.cat=e.target.value;renderAll()});
 $('q').addEventListener('input',e=>{state.q=e.target.value;renderCompare();renderTable()});
 $('sortSel').addEventListener('change',e=>{state.sort=e.target.value;renderTable()});
@@ -633,6 +691,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
-<script src="../assets/site_usage.js?v=202611301532-d585ce" data-page="winrate"></script>
+<script src="../assets/site_usage.js?v=202611301549-aa22cb" data-page="winrate"></script>
 </body>
 </html>
