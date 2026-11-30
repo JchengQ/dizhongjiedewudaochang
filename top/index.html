@@ -30,6 +30,7 @@ button.mini:disabled{opacity:.45;cursor:default}
 .deck{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .deck .cat{color:var(--ink);font-weight:600}
 .deck .none{color:var(--mute)}
+.dw{font-size:11px;color:var(--mute);margin-top:1px}
 select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px;max-width:48vw}
 .nums{display:flex;gap:12px;font-size:12.5px;color:var(--mute);flex:0 0 auto}
 .nums b{color:var(--ink);font-weight:600}
@@ -41,6 +42,8 @@ select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--in
 .p.open .body{display:block}
 .gt{font-size:12px;color:var(--mute);margin:8px 0 6px}
 .gt b{color:var(--ink);font-size:12.5px}
+.dts{font-size:12px;color:var(--mute);margin:2px 0 4px}
+.sn{font-size:11.5px;color:var(--mute);margin-top:4px}
 /* 10 张一行；一张卡放几张就重复画几张图（不再用 ×N 角标） */
 .tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
 .t{position:relative;background:var(--thumb);border-radius:6px;overflow:hidden;text-align:center}
@@ -65,7 +68,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 }
 </style>
-<script src="../assets/site_theme.js?v=202611301228-20b2e7"></script>
+<script src="../assets/site_theme.js?v=202611301228-7771bd"></script>
 </head>
 <body>
 <div class="wrap">
@@ -97,9 +100,9 @@ html[data-theme="dark"] .t{background:var(--thumb)}
     <span id="usage" data-usage="both" hidden></span>
   </div>
 </div>
-<script src="../data/top_web_data.js?v=202611301228-20b2e7"></script>
-<script src="../data/top_web_art.js?v=202611301228-20b2e7"></script>
-<script src="../assets/site_usage.js?v=202611301228-20b2e7" data-page="top"></script>
+<script src="../data/top_web_data.js?v=202611301228-7771bd"></script>
+<script src="../data/top_web_art.js?v=202611301228-7771bd"></script>
+<script src="../assets/site_usage.js?v=202611301228-7771bd" data-page="top"></script>
 <script>
 const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
 const ART = window.TOP_ART || {};
@@ -108,6 +111,17 @@ const PER = 10;
 let page = 1, key = '', cat = '';
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function rel(ts){
+  if(!ts) return '';
+  const t = new Date(String(ts).replace(' ', 'T'));
+  if(isNaN(t.getTime())) return '';
+  const d = Math.floor((Date.now() - t.getTime()) / 86400000);
+  if(d <= 0) return '今天 ' + String(ts).slice(11, 16);
+  if(d === 1) return '昨天 ' + String(ts).slice(11, 16);
+  if(d < 30) return d + ' 天前';
+  return String(ts).slice(0, 10);
+}
 
 function filtered(){
   const k = key.toLowerCase();
@@ -201,7 +215,9 @@ function rowHtml(p){
       '<div class="who"><b>' + esc(p.name) + '</b><div class="deck">' +
         (p.cat ? '<span class="cat">' + esc(p.cat) + '</span>'
                : '<span class="none">未识别</span>') +
-        '</div></div>' +
+        '</div>' +
+        (p.deck_at ? '<div class="dw">牌表 ' + esc(rel(p.deck_at)) + '</div>' : '') +
+      '</div>' +
       '<div class="nums"><span>分数 <b>' + (p.score ?? '—') + '</b></span>' +
         '<span>本月 <b>' + (p.games ?? '—') + '</b> 场</span>' +
         '<span class="win">胜率 <b>' + win + '</b></span></div>' +
@@ -209,8 +225,13 @@ function rowHtml(p){
     '</div>' +
     '<div class="body">' +
       (hasD
-        ? group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side)
-        : '<div class="muted">这副牌没有可解析的牌表（链接解不开）。</div>') +
+        ? (p.deck_at ? '<div class="dts">这副牌来自我们自己的观战录像 · ' + esc(p.deck_at) + '</div>' : '') +
+          group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side) +
+          (p.side && expand(p.side).length >= 15 ? ''
+            : '<div class="sn">副卡' + (p.side && p.side.length
+                ? '只有录像里换入过的 ' + expand(p.side).length + ' 张（没换入的录像拿不到）'
+                : '：录像里没看到换入，拿不到') + '</div>')
+        : '<div class="muted">近期没观战到他的对局，没有牌表。</div>') +
       '<div class="tools">' +
         (hasD ? '<button class="mini" data-act="text">复制牌表</button>' : '') +
         (p.link ? '<button class="mini" data-act="link">复制牌表链接</button>' : '') +
@@ -324,10 +345,11 @@ $('prev').addEventListener('click', () => { if(page > 1){ page--; render(); wind
 $('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
 
 const m = D.meta || {};
-$('meta').textContent = 'MC 官方榜单（我们直连抓取）· 积分取官方 · 本月战绩按官方历史自行统计 · 每天 ' +
-  (m.auto_at || '12:00') + ' 自动更新 · 数据 ' + (m.generated_at || '—') +
-  ' · 分类/战术按我们自己的识别库';
-$('src').textContent = '牌表链接来自第三方站点（玩家自行分享，非官方）· 榜单/积分/战绩均不采信第三方';
+$('meta').textContent = 'MC 官方榜单（榜单/积分/本月战绩都我们直连官方自算）· 牌表来自我们自己的观战录像 · 每天 ' +
+  (m.auto_at || '12:00') + ' 自动更新 · 分类/战术按我们自己的识别库 · 数据 ' + (m.generated_at || '—');
+$('src').textContent = '牌表是我们自己观战录像里的实际牌表（每人取最近一局），副卡只有录像里换入过的' +
+  (m.n_decked ? ' · 今日有牌表 ' + m.n_decked + '/' + m.n + ' 人' : '') +
+  ' · 近期没观战到的人没有牌表';
 render();
 </script>
 </body>
