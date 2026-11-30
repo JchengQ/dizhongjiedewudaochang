@@ -98,7 +98,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
 html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
-<script src="../assets/site_theme.js?v=202611301434-f9aa56"></script>
+<script src="../assets/site_theme.js?v=202611301507-4a5f8f"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -190,8 +190,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202611301434-f9aa56"></script>
-<script src="../data/opening_web_art.js?v=202611301434-f9aa56"></script>
+<script src="../data/opening_web_data.js?v=202611301507-4a5f8f"></script>
+<script src="../data/opening_web_art.js?v=202611301507-4a5f8f"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -250,12 +250,22 @@ function thumb(name){
 }
 function isTac(g){return g==='own_tac'||g==='opp_tac'}
 function groupPool(g){return isTac(g)?D.pops[state.pop].tactics:D.pops[state.pop].groups}
-function viewSnap(){
-  const p=D.pops[state.pop];
-  if(state.group) return (groupPool(state.group)[isTac(state.group)?state.group.slice(0,-4):state.group]||{})[state.cat]||null;
-  return p.scopes[state.scope]||null;
+// 当前分组下的 {组名: 快照}：顶层是「全部小局」，G1/G2/G3 在 scopes 下（生成器 --group-scopes）。
+// 该小局没预算/没可比卡的组直接不收，不拿全小局的样本冒充单局。
+function groupCats(){
+  const pool=groupPool(state.group)[isTac(state.group)?state.group.slice(0,-4):state.group]||{};
+  const out={};
+  for(const k in pool){
+    const v=state.scope==='all'?pool[k]:(pool[k].scopes||{})[state.scope];
+    if(v&&v.cards&&v.cards.length) out[k]=v;
+  }
+  return out;
 }
-function effectiveScope(){return state.group?'all':state.scope}
+function viewSnap(){
+  if(state.group) return groupCats()[state.cat]||null;
+  return D.pops[state.pop].scopes[state.scope]||null;
+}
+function scopeLabel(){return SCOPES[state.scope]||SCOPES.all}
 // 分段按钮只建一次、点击只切 class。
 // ⛔ 点击后不要重建 innerHTML：手机会把「点击目标已被替换」的后续点击丢掉，
 // 表现出来就是点几次才中一次（11-30 用户反馈「很多时候不能正确选择」）。
@@ -271,29 +281,30 @@ function setSeg(id, items, cur){
 }
 function renderSegs(){
   setSeg('popBtns', Object.keys(D.pops).map(k=>[k, esc(D.pops[k].label)]), state.pop);
-  setSeg('scopeBtns', Object.entries(SCOPES).map(([k,v])=>
-    [k, v, !!(state.group && k!=='all')]), state.scope);
+  // 分组视角也能切小局（11-30 改）：分组数据里 G1/G2/G3 各算一套，
+  // 不再因为选了分组就把后三个按钮灰掉。
+  setSeg('scopeBtns', Object.entries(SCOPES).map(([k,v])=>[k, v]), state.scope);
 }
 function renderGroups(){
   if(!state.group){$('catSel').disabled=true;$('catSel').innerHTML='<option value="">先选分组</option>';
     $('groupHint').textContent='';return;}
-  const g=isTac(state.group)?state.group.slice(0,-4):state.group;
-  const cats=Object.entries(groupPool(state.group)[g]||{}).sort((a,b)=>b[1].n_cards-a[1].n_cards);
+  const cats=Object.entries(groupCats()).sort((a,b)=>b[1].n_duels-a[1].n_duels);
   if(!cats.some(([c])=>c===state.cat)) state.cat=cats.length?cats[0][0]:'';
   $('catSel').disabled=!cats.length;
   $('catSel').innerHTML=cats.length?cats.map(([c,v])=>
     '<option value="'+esc(c)+'"'+(c===state.cat?' selected':'')+'>'+esc(c)+' · '+v.n_duels+'局/'+v.n_cards+'卡</option>').join('')
-    :'<option value="">该口径暂无分组卡表</option>';
+    :'<option value="">'+(state.scope==='all'?'该口径暂无分组卡表':esc(scopeLabel())+' 没有分组样本')+'</option>';
   $('groupHint').textContent=state.group==='opp'||state.group==='opp_tac'?'对手组已排除同组内战':'';
 }
 function renderMeta(){
   const s=viewSnap(), p=D.pops[state.pop];
-  if(!s){$('meta').innerHTML='<span class="muted">没有可用数据</span>';return;}
-  const scopeLabel=state.group?
+  if(!s){$('meta').innerHTML='<span class="muted">'+
+    (state.group?'该分组在 '+esc(scopeLabel())+' 没有可比数据':'没有可用数据')+'</span>';return;}
+  const label=state.group?
     ((state.group==='own'||state.group==='own_tac')?'己方':'对手')+
-      (isTac(state.group)?'战术':'')+' = '+state.cat:SCOPES[effectiveScope()];
+      (isTac(state.group)?'战术':'')+' = '+state.cat+' · '+scopeLabel():scopeLabel();
   const items=[
-    ['范围',scopeLabel],
+    ['范围',label],
     ['对局',nz(s.n_duels)+' 局'],
     ['起手行',nz(s.n_rows)+' 行'+(state.pop==='one'?'（仅前百方）':'')],
     ['达标卡',eligibleCount(s)+'/'+s.cards.length+' 张'],
@@ -376,7 +387,7 @@ function renderMobile(cards){
     : '<div class="muted" style="padding:20px;text-align:center">没有匹配的卡</div>';
 }
 function findCard(key,name){
-  const p=D.pops[key],sc=p.scopes[effectiveScope()];
+  const p=D.pops[key],sc=p.scopes[state.scope];
   return sc&&sc.cards&&sc.cards.find(c=>c.card===name)||null;
 }
 function sideHTML(c){
@@ -387,12 +398,12 @@ function sideHTML(c){
 function renderCompare(){
   const q=state.q.trim();
   if(!q){$('compare').hidden=true;return;}
-  const names=[...new Set((D.pops.both.scopes[effectiveScope()]||{cards:[]}).cards
-    .concat((D.pops.one.scopes[effectiveScope()]||{cards:[]}).cards)
+  const names=[...new Set((D.pops.both.scopes[state.scope]||{cards:[]}).cards
+    .concat((D.pops.one.scopes[state.scope]||{cards:[]}).cards)
     .filter(c=>c.card&&c.card.indexOf(q)>=0).map(c=>c.card))].slice(0,6);
   if(!names.length){$('compare').hidden=true;return;}
   $('compare').hidden=false;
-  $('compare').innerHTML='<h2>两口径对比 · '+esc(q)+'（'+SCOPES[effectiveScope()]+'）</h2>'+
+  $('compare').innerHTML='<h2>两口径对比 · '+esc(q)+'（'+SCOPES[state.scope]+'）</h2>'+
     '<table><thead><tr><th>卡名</th><th>双方前百 先/后</th><th>一方前百 先/后</th></tr></thead><tbody>'+
     names.map(name=>{
       const both=findCard('both',name),one=findCard('one',name);
@@ -513,7 +524,7 @@ async function renderToBlob(){
     x.textAlign=align||'left'; x.fillText(String(str),px,py);
   };
   const label=state.group?((state.group==='own'||state.group==='own_tac')?'己方':'对手')+
-    (isTac(state.group)?'战术':'')+'='+state.cat:SCOPES[effectiveScope()];
+    (isTac(state.group)?'战术':'')+'='+state.cat+' · '+scopeLabel():scopeLabel();
   text('起手单卡胜率 · '+p.label+' · '+label,24,38,22,'#1f2430','left','600');
   text((s?nz(s.n_duels):'—')+'局 · 门槛 先'+state.minFirst+'/后'+state.minSecond+
        '·'+(state.thLogic==='and'?'和':'或')+
@@ -564,7 +575,8 @@ async function renderToBlob(){
 }
 function imgName(){
   return '起手胜率_'+(state.pop==='both'?'双方前百':'任一方前百')+'_'+
-    (state.group?((isTac(state.group)?'战术':'')+state.group.slice(0,-4)+state.cat):effectiveScope())+'_'+
+    (state.group?((isTac(state.group)?'战术':'')+state.group.slice(0,-4)+state.cat):'全量')+'_'+
+    state.scope+'_'+
     D.meta.generated_at.slice(0,10)+'.png';
 }
 function saveBlob(blob,name){
@@ -617,6 +629,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
-<script src="../assets/site_usage.js?v=202611301434-f9aa56" data-page="winrate"></script>
+<script src="../assets/site_usage.js?v=202611301507-4a5f8f" data-page="winrate"></script>
 </body>
 </html>
