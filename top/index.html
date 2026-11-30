@@ -67,7 +67,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 }
 </style>
-<script src="../assets/site_theme.js?v=202611301228-7771bd"></script>
+<script src="../assets/site_theme.js?v=202611301312-dd1de7"></script>
 </head>
 <body>
 <div class="wrap">
@@ -98,9 +98,9 @@ html[data-theme="dark"] .t{background:var(--thumb)}
     <span id="usage" data-usage="both" hidden></span>
   </div>
 </div>
-<script src="../data/top_web_data.js?v=202611301228-7771bd"></script>
-<script src="../data/top_web_art.js?v=202611301228-7771bd"></script>
-<script src="../assets/site_usage.js?v=202611301228-7771bd" data-page="top"></script>
+<script src="../data/top_web_data.js?v=202611301312-dd1de7"></script>
+<script src="../data/top_web_art.js?v=202611301312-dd1de7"></script>
+<script src="../assets/site_usage.js?v=202611301312-dd1de7" data-page="top"></script>
 <script>
 const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
 const ART = window.TOP_ART || {};
@@ -306,10 +306,17 @@ function render(){
   $('prev').disabled = page <= 1;
   $('next').disabled = page >= pages;
   $('hint').textContent = key ? ('搜到 ' + rows.length + ' 人') : ('共 ' + rows.length + ' 人');
-  // 深链：#r3 或 ?rank=3 直接展开该名次（分享某人的牌表用）
+  // 深链：#r3 或 ?rank=3 直接展开该名次（分享某人的牌表用）；目标不在本页就先翻过去
   const m = /#r(\d+)/.exec(location.hash) || /[?&]rank=(\d+)/.exec(location.search);
   if(m){
-    const idx = slice.findIndex(x => x.rank === +(m[1] || 0));
+    const want = +(m[1] || 0);
+    const at = rows.findIndex(x => x.rank === want);
+    if(at >= 0 && Math.floor(at / PER) + 1 !== page){
+      page = Math.floor(at / PER) + 1;
+      render();
+      return;
+    }
+    const idx = slice.findIndex(x => x.rank === want);
     if(idx >= 0){
       const el = $('list').querySelectorAll('.p')[idx];
       el.querySelector('.head').click();
