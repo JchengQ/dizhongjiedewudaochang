@@ -43,9 +43,8 @@ select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--in
 .gt{font-size:12px;color:var(--mute);margin:8px 0 6px}
 .gt b{color:var(--ink);font-size:12.5px}
 .dts{font-size:12px;color:var(--mute);margin:2px 0 4px}
-.sn{font-size:11.5px;color:var(--mute);margin-top:4px}
 /* 10 张一行；一张卡放几张就重复画几张图（不再用 ×N 角标） */
-.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:900px}
 .t{position:relative;background:var(--thumb);border-radius:6px;overflow:hidden;text-align:center}
 .t img{display:block;width:100%;height:auto;aspect-ratio:64/92;object-fit:cover}
 .t .ph{aspect-ratio:64/92;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
@@ -96,7 +95,6 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   </div>
 
   <div class="foot">
-    <span id="src">数据来源：MyCard 前百</span>
     <span id="usage" data-usage="both" hidden></span>
   </div>
 </div>
@@ -226,11 +224,7 @@ function rowHtml(p){
     '<div class="body">' +
       (hasD
         ? (p.deck_at ? '<div class="dts">这副牌来自我们自己的观战录像 · ' + esc(p.deck_at) + '</div>' : '') +
-          group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side) +
-          (p.side && expand(p.side).length >= 15 ? ''
-            : '<div class="sn">副卡' + (p.side && p.side.length
-                ? '只有录像里换入过的 ' + expand(p.side).length + ' 张（没换入的录像拿不到）'
-                : '：录像里没看到换入，拿不到') + '</div>')
+          group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side)
         : '<div class="muted">近期没观战到他的对局，没有牌表。</div>') +
       '<div class="tools">' +
         (hasD ? '<button class="mini" data-act="text">复制牌表</button>' : '') +
@@ -347,9 +341,6 @@ $('next').addEventListener('click', () => { page++; render(); window.scrollTo({t
 const m = D.meta || {};
 $('meta').textContent = 'MC 官方榜单（榜单/积分/本月战绩都我们直连官方自算）· 牌表来自我们自己的观战录像 · 每天 ' +
   (m.auto_at || '12:00') + ' 自动更新 · 分类/战术按我们自己的识别库 · 数据 ' + (m.generated_at || '—');
-$('src').textContent = '牌表是我们自己观战录像里的实际牌表（每人取最近一局），副卡只有录像里换入过的' +
-  (m.n_decked ? ' · 今日有牌表 ' + m.n_decked + '/' + m.n + ' 人' : '') +
-  ' · 近期没观战到的人没有牌表';
 render();
 </script>
 </body>
