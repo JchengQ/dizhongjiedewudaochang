@@ -32,6 +32,12 @@ th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;backgr
 th:first-child,td:first-child{text-align:left;position:sticky;left:0;background:var(--card);z-index:3}
 th:first-child{background:var(--thead);z-index:4}
 td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
+/* 可排序表头：整格可点，箭头只标当前排序列；键盘也能用 */
+th[data-k]{cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent}
+th[data-k]:hover{background:var(--hover)}
+th[data-k].on{color:var(--accent)}
+th[data-k] .srt{margin-left:3px;font-weight:400;opacity:.8}
 .tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
 @media (max-width:1100px){.tablewrap{max-height:64vh}}
 @media (max-width:760px){
@@ -54,7 +60,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c;
   --totalbg:rgba(99,102,241,.18);--totalline:rgba(129,140,248,.55)}
 </style>
-<script src="../assets/site_theme.js?v=202611302148-d8702e"></script>
+<script src="../assets/site_theme.js?v=202611302159-42b3bb"></script>
 </head>
 <body>
 <div class="wrap">
@@ -70,7 +76,6 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     </div>
     <div class="row">
       <span class="grp"><label>口径</label><div class="seg" id="muModeBtns"></div></span>
-      <span class="grp"><label>排</label><div class="seg" id="muSortBtns"></div></span>
       <span class="muted" id="muHint"></span>
     </div>
     <div class="tablewrap" style="max-height:none"><table id="muTable"></table></div>
@@ -106,7 +111,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   </div>
 </div>
 
-<script src="../data/deck_web_data.js?v=202611302148-d8702e"></script>
+<script src="../data/deck_web_data.js?v=202611302159-42b3bb"></script>
 <script>
 const D = window.DECK_DATA;
 const $ = id => document.getElementById(id);
@@ -136,10 +141,10 @@ $('meta').textContent='近 '+D.meta.days+' 天 · '+esc(D.meta.generated_at||'')
 // 两向各自独立、不互补（和≠1）；总档才互补。数据缺先后字段时只出「总」。
 const MU_MAX = 32;
 const MU_MODES = [['all','总'],['first','先手'],['second','后手']];
-const MU_SORTS = [['n','场次'],['avg','均胜']];
-// 「均胜」的排行门槛，只管排序先后；格子本身照旧不设门槛。
+// 样本门槛只决定排序分组；格子本身照旧不设门槛，页面不再显示「x敌」字样。
 const MU_MIN_OPP = 3, MU_MIN_DUEL = 30;
-let muMode='all', muSort='n', muCats=[], muPos={}, muCell={}, muDiag={}, muAvg={}, muHasSeat=false;
+let muMode='all', muSort='n', muDir=-1, muCats=[], muPos={}, muCell={}, muDiag={},
+    muAvg={}, muCnt={}, muOpp={}, muHasSeat=false;
 
 // 分段按钮只建一次、点击只切 class。
 // ⛔ 不要在点击后又把容器 innerHTML 重建：手机/平板上点击目标被替换掉，后续点击会被
@@ -154,10 +159,12 @@ function setSeg(id, items, cur){
   }
   for(const b of box.children) b.classList.toggle('on', b.dataset.k===cur);
 }
-try{                                    // 深链：?mu=first|second&sort=avg 直接进对应视角
+try{                                    // 深链：?mu=first&sort=opp:亚马逊&dir=asc
   const q=new URLSearchParams(location.search);
   if(['all','first','second'].includes(q.get('mu'))) muMode=q.get('mu');
-  if(q.get('sort')==='avg') muSort='avg';
+  const s=q.get('sort')||'';
+  if(s==='n'||s==='avg'||s.startsWith('opp:')) muSort=s;
+  muDir=q.get('dir')==='asc'?1:-1;
 }catch(e){}
 function muSide(r, key){          // key='a'|'b' ⇒ 行视角 {w,n}；缺数据返回 null
   const n=r.n_duel||0;
@@ -171,14 +178,19 @@ function buildMu(){
   muHasSeat = pairs.some(r=>r.fa&&r.fa[1]!=null);
   const cnt={};
   pairs.forEach(r=>{cnt[r.a]=(cnt[r.a]||0)+r.n_duel; cnt[r.b]=(cnt[r.b]||0)+r.n_duel});
+  muCnt=cnt;
   // 均胜 = 各对手胜率**等权**平均（不按局数加权），内战不计入；
   // 顺带留一份按局数加权的总胜率，鼠标悬停可对照。两者都取全量 pairs，不受 32 列截断影响。
-  muAvg={};
+  // muOpp[己][敌] 同样取全量 pairs：表头排序按「该对手列」排时不受 32 列截断影响。
+  muAvg={}; muOpp={};
   pairs.forEach(r=>{
     if(r.a===r.b) return;
     ['a','b'].forEach(k=>{
       const s=muSide(r,k); if(!s||!s.n) return;
-      const v=muAvg[r[k]]||(muAvg[r[k]]={sum:0,opp:0,duel:0,w:0,n:0});
+      const self=r[k], other=r[k==='a'?'b':'a'];
+      const o=muOpp[self]||(muOpp[self]={});
+      o[other]={rate:s.w/s.n,n:s.n};
+      const v=muAvg[self]||(muAvg[self]={sum:0,opp:0,duel:0,w:0,n:0});
       v.sum+=s.w/s.n; v.opp++; v.duel+=s.n; v.w+=s.w; v.n+=s.n;
     });
   });
@@ -186,13 +198,20 @@ function buildMu(){
     v.avg=v.sum/v.opp; v.total=v.n?v.w/v.n:null;
     v.ok=v.opp>=MU_MIN_OPP&&v.duel>=MU_MIN_DUEL;
   });
+  const muVal=(name)=>{
+    if(muSort==='avg') return (muAvg[name]||{}).avg!=null?(muAvg[name]||{}).avg:null;
+    if(muSort==='n') return muCnt[name]||0;
+    const cell=(muOpp[name]||{})[muSort.slice(4)];
+    return cell?cell.rate:null;                    // 没与该对手交过手的行排末尾
+  };
   const cmp=(a,b)=>{
-    if(muSort==='avg'){
-      const A=muAvg[a]||{},B=muAvg[b]||{};
-      if(!!A.ok!==!!B.ok) return A.ok?-1:1;          // 样本够的排前面
-      if(A.avg!=null&&B.avg!=null&&A.avg!==B.avg) return B.avg-A.avg;
-    }
-    return (cnt[b]-cnt[a])||a.localeCompare(b,'zh');
+    const A=muAvg[a]||{},B=muAvg[b]||{};
+    if(!!A.ok!==!!B.ok) return A.ok?-1:1;          // 样本够的排前面
+    const va=muVal(a), vb=muVal(b);
+    if(va==null&&vb!=null) return 1;
+    if(vb==null&&va!=null) return -1;
+    if(va!=null&&vb!=null&&va!==vb) return (va-vb)*muDir;
+    return (muCnt[b]-muCnt[a])||a.localeCompare(b,'zh');
   };
   let cats=Object.keys(cnt).sort(cmp);
   Object.keys(held).sort((a,b)=>held[b]-held[a]).forEach(c=>{if(cnt[c]==null) cats.push(c)});
@@ -209,10 +228,16 @@ function buildMu(){
     });
   });
 }
+// 表头即排序开关：点一次降序，再点升序；箭头只标当前排序列。
+function muHead(label,key,title){
+  const on=muSort===key, mark=on?(muDir<0?'↓':'↑'):'↕';
+  return '<th data-k="'+esc(key)+'"'+(on?' class="on"':'')
+    +(title?' title="'+esc(title)+'"':'')+'>'+esc(label)+'<span class="srt">'+mark+'</span></th>';
+}
 function muHtml(){
-  const M=D.matchup||{};
-  let h='<thead><tr><th>我\\敌</th>'+muCats.map(c=>'<th>'+esc(c)+'</th>').join('')
-    +'<th title="各对手胜率等权平均，内战不计">均胜</th></tr></thead><tbody>';
+  let h='<thead><tr>'+muHead('我\\敌','n','点按出场局数排序')
+    +muCats.map(c=>muHead(c,'opp:'+c,'点按这一列的胜率排序（行是我方）')).join('')
+    +muHead('均胜','avg','各对手胜率等权平均，内战不计；点按均胜排序')+'</tr></thead><tbody>';
   muCats.forEach((a,i)=>{
     h+='<tr><th>'+esc(a)+'</th>';
     muCats.forEach((b,j)=>{
@@ -225,9 +250,8 @@ function muHtml(){
     const v=muAvg[a];
     if(!v||!v.opp) h+='<td style="text-align:center;color:#999">—</td>';
     else h+='<td style="text-align:center;background:'+colorOf(v.avg,true)+(v.ok?'':';opacity:.65')
-      +'" title="按局数加权的总胜率 '+Math.round(v.total*100)+'%">'
-      +'<b class="'+(v.avg>=.55?'up':(v.avg<=.45?'down':''))+'">'+Math.round(v.avg*100)+'%</b>'
-      +'<small>'+(v.ok?'':'样本少 · ')+v.opp+'敌/'+v.duel+'局</small></td>';
+      +'" title="按局数加权的总胜率 '+Math.round(v.total*100)+'% · 样本'+v.duel+'局">'
+      +'<b class="'+(v.avg>=.55?'up':(v.avg<=.45?'down':''))+'">'+Math.round(v.avg*100)+'%</b></td>';
     h+='</tr>';
   });
   return h+'</tbody>';
@@ -253,9 +277,11 @@ async function muToBlob(){
        +' · 均胜=各对手等权平均',
        24,68,13,'#6b7280');
   x.fillStyle='#f3f4f6';x.fillRect(LEFT,TOP-28,(n+1)*CW,24);
-  text('我\\敌',LEFT+CW/2,TOP-11,11,'#4b5563','center','600');
-  muCats.forEach((c,j)=>text(c.length>6?c.slice(0,5)+'…':c,LEFT+j*CW+CW/2,TOP-11,11,'#4b5563','center','600'));
-  text('均胜',LEFT+n*CW+CW/2,TOP-11,11,'#4b5563','center','600');
+  const arrow=key=>muSort===key?(muDir<0?'↓':'↑'):'';
+  text('我\\敌'+arrow('n'),LEFT+CW/2,TOP-11,11,'#4b5563','center','600');
+  muCats.forEach((c,j)=>text((c.length>6?c.slice(0,5)+'…':c)+arrow('opp:'+c),
+    LEFT+j*CW+CW/2,TOP-11,11,'#4b5563','center','600'));
+  text('均胜'+arrow('avg'),LEFT+n*CW+CW/2,TOP-11,11,'#4b5563','center','600');
   muCats.forEach((a,i)=>{
     const y=TOP+i*CH;
     x.fillStyle='#f3f4f6';x.fillRect(16,y,LEFT-24,CH);
@@ -277,7 +303,7 @@ async function muToBlob(){
     if(v){
       text(Math.round(v.avg*100)+'%',px+CW/2,y+26,16,
         v.avg>=.55?'#c62828':(v.avg<=.45?'#185fa5':'#1f2430'),'center','700');
-      text(v.opp+'敌/'+v.duel+'局',px+CW/2,y+47,10,'#9aa1ad','center');
+      text(v.duel+'局',px+CW/2,y+47,10,'#9aa1ad','center');
     }else text('—',px+CW/2,y+CH/2+4,11,'#999','center');
   });
   text('本地观战实录 · 非官方 · '+(M.generated_at||'').slice(0,10),24,H-18,11,'#9aa1ad');
@@ -291,11 +317,10 @@ function renderMu(){
   buildMu();
   setSeg('muModeBtns', MU_MODES.map(([k,v])=>[k,v,k!=='all'&&!muHasSeat,
     k!=='all'&&!muHasSeat?'数据还没有分先后的样本':'']), muMode);
-  setSeg('muSortBtns', MU_SORTS, muSort);
   $('muMeta').textContent=' · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · 双方前百';
   $('muHint').textContent=(muMode==='all'?'红≥55% 蓝≤45%'
     :'行='+(muMode==='first'?'先手':'后手')+'方 · 两向各自算，不互补')
-    +' · 均胜=各对手等权平均（'+MU_MIN_OPP+'敌/'+MU_MIN_DUEL+'局起排）';
+    +' · 均胜=各对手等权平均 · 点表头切换排序（↓高→低 / ↑低→高）';
   $('muTable').innerHTML=muHtml();
 }
 $('muModeBtns').addEventListener('click',e=>{
@@ -308,12 +333,15 @@ $('muModeBtns').addEventListener('click',e=>{
   }catch(err){}
   renderMu();
 });
-$('muSortBtns').addEventListener('click',e=>{
-  const b=e.target.closest('button[data-k]'); if(!b) return;
-  muSort=b.dataset.k;
+// 表头排序：整行重绘只重画表格，不重建监听器；同一个表头再点反向。
+$('muTable').addEventListener('click',e=>{
+  const th=e.target.closest('th[data-k]'); if(!th) return;
+  const k=th.dataset.k;
+  if(muSort===k) muDir=-muDir; else {muSort=k; muDir=-1;}
   try{
     const u=new URL(location.href);
     if(muSort==='n') u.searchParams.delete('sort'); else u.searchParams.set('sort',muSort);
+    if(muDir<0) u.searchParams.delete('dir'); else u.searchParams.set('dir','asc');
     history.replaceState(null,'',u.pathname+u.search+u.hash);
   }catch(err){}
   renderMu();
@@ -323,7 +351,9 @@ $('muImg').addEventListener('click',async()=>{
   try{const b=await muToBlob();if(!b)throw new Error('toBlob failed');
     saveBlob(b,'卡组对位_近'+(D.meta.days)+'天_'
       +(muMode==='all'?'总':(muMode==='first'?'先手':'后手'))
-      +(muSort==='avg'?'_均胜排序':'')+'_'
+      +(muSort==='n'?'':(muSort==='avg'?'_均胜排序'
+        :'_按'+muSort.slice(4).replace(/[\\/:*?"<>|]/g,'')+'排序'))
+      +(muDir>0?'_升序':'')+'_'
       +D.meta.generated_at.slice(0,10)+'.png');
     $('muStatus').textContent='已下载 PNG';
   }catch(e){$('muStatus').textContent='生成失败：'+e.message}
@@ -556,6 +586,6 @@ if(!D){document.body.innerHTML='<div class="wrap panel">数据未加载：确认
 else{renderMu();renderTactics();renderTm()}
 if(D) document.addEventListener('themechange',()=>renderTactics());
 </script>
-<script src="../assets/site_usage.js?v=202611302148-d8702e" data-page="deck"></script>
+<script src="../assets/site_usage.js?v=202611302159-42b3bb" data-page="deck"></script>
 </body>
 </html>
