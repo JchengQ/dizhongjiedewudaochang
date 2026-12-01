@@ -74,7 +74,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   #cdImg{width:96px;max-width:34%;margin:8px 0}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612012118-fc9fa5"></script>
+<script src="../assets/site_theme.js?v=202612012232-bbd6d1"></script>
 </head>
 <body>
 <div class="wrap">
@@ -119,9 +119,9 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   <div class="cdt" id="cdType"></div>
   <div class="cdd" id="cdDesc"></div>
 </div>
-<script src="../data/online_meta_web_data.js?v=202612012118-fc9fa5"></script>
-<script src="../data/top_web_art.js?v=202612012118-fc9fa5"></script>
-<script src="../data/top_web_cards.js?v=202612012118-fc9fa5"></script>
+<script src="../data/online_meta_web_data.js?v=202612012232-bbd6d1"></script>
+<script src="../data/top_web_art.js?v=202612012232-bbd6d1"></script>
+<script src="../data/top_web_cards.js?v=202612012232-bbd6d1"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -160,7 +160,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   function render(){
     const cardView=state.view==='card';
     $('thead').innerHTML=cardView
-      ?'<tr><th>卡片</th><th>卡组</th><th>出现率</th><th>次数</th><th>口径</th></tr>'
+      ?'<tr><th>卡片</th><th>卡组</th><th>发动/带卡率</th><th>次数</th><th>口径</th></tr>'
       :'<tr><th style="width:40px">#</th><th>卡组</th><th class="sortable" data-k="n">实战</th>'
        +'<th class="sortable" data-k="rate">胜率</th><th>先 / 后</th>'
        +'<th class="sortable" data-k="held">前百持有</th><th>对手常遇卡</th></tr>';
@@ -243,6 +243,6 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   render();
 })();
 </script>
-<script src="../assets/site_usage.js?v=202612012118-fc9fa5" data-page="meta"></script>
+<script src="../assets/site_usage.js?v=202612012232-bbd6d1" data-page="meta"></script>
 </body>
 </html>
