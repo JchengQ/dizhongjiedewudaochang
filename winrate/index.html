@@ -98,7 +98,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
 html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
-<script src="../assets/site_theme.js?v=202612012232-bbd6d1"></script>
+<script src="../assets/site_theme.js?v=202612012240-be8d84"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -168,21 +168,6 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
   <div id="mc"></div>
 
-  <div class="panel" style="margin-top:12px" id="actPanel" hidden>
-    <div class="row" style="justify-content:space-between">
-      <div><b style="font-size:14px">对手常发动卡</b>
-        <span class="muted" id="actMeta"></span></div>
-      <span><button class="mini" id="actImg">生成图片</button>
-        <button class="mini" id="actCopy">复制图片</button>
-        <span class="muted" id="actStatus"></span></span>
-    </div>
-    <div class="row">
-      <label>卡组</label><select id="actDeck"></select>
-      <span class="muted" id="actNote"></span>
-    </div>
-    <div id="actBody"></div>
-  </div>
-
   <div class="panel" style="margin-top:12px">
     <details>
       <summary>数据概况</summary>
@@ -191,8 +176,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202612012232-bbd6d1"></script>
-<script src="../data/opening_web_art.js?v=202612012232-bbd6d1"></script>
+<script src="../data/opening_web_data.js?v=202612012240-be8d84"></script>
+<script src="../data/opening_web_art.js?v=202612012240-be8d84"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -482,82 +467,7 @@ function renderOverview(){
         '<td>'+gs[0]+' / '+gs[1]+' 组</td></tr>';
     }).join('')+'</table>';
 }
-function renderAll(){renderSegs();renderGroups();renderMeta();renderCompare();renderTable();renderOverview();renderActivate()}
-
-// ── 对手常发动卡：录像回放 CHAIN 事件（发动率为下限）；样本不足回退带卡率 ──
-let actCur='';
-function actDeckList(){
-  const A=D.activate;
-  return A&&A.decks?Object.keys(A.decks).sort((a,b)=>
-    (A.decks[b].n||0)-(A.decks[a].n||0)):[];
-}
-function renderActivate(){
-  const A=D.activate,list=actDeckList();
-  if(!list.length){$('actPanel').hidden=true;return;}
-  const sel=$('actDeck');
-  if(sel.options.length!==list.length)
-    sel.innerHTML=list.map(k=>'<option value="'+esc(k)+'">'+esc(k)+'</option>').join('');
-  if(!list.includes(actCur)) actCur=list[0];
-  sel.value=actCur;
-  const v=A.decks[actCur];
-  $('actMeta').textContent=' · '+A.n_replay+' 场录像 · '+esc((A.generated_at||'').slice(0,10));
-  $('actNote').textContent=v.n+' 场 · '+v.note;
-  $('actBody').innerHTML=v.cards.map((c,i)=>
-    '<div class="row" style="margin-bottom:4px">'+
-      '<span class="muted" style="width:20px">'+(i+1)+'</span>'+
-      '<span class="cardcell">'+thumb(c.name)+'<span>'+esc(c.name)+'</span></span>'+
-      '<span style="margin-left:auto;font-variant-numeric:tabular-nums"><b>'+c.rate+'%</b>'+
-      '<small class="muted" style="display:inline;margin-left:6px">'+c.n+' 场</small></span>'+
-    '</div>').join('');
-}
-$('actDeck').addEventListener('change',e=>{actCur=e.target.value;renderActivate()});
-function actToBlob(){
-  const A=D.activate,v=A.decks[actCur];if(!v) return null;
-  const rows=v.cards,W=900,RH=54,TOP=126,H=TOP+rows.length*RH+52,S=2;
-  const cv=document.createElement('canvas');cv.width=W*S;cv.height=H*S;
-  const x=cv.getContext('2d');x.scale(S,S);
-  x.fillStyle='#fff';x.fillRect(0,0,W,H);
-  x.fillStyle='#2563eb';x.fillRect(0,0,W,6);
-  const face='"Microsoft YaHei","PingFang SC",sans-serif';
-  const text=(str,px,py,size,color,align,weight)=>{
-    x.fillStyle=color;x.font=(weight?weight+' ':'')+size+'px '+face;
-    x.textAlign=align||'left';x.fillText(String(str),px,py);
-  };
-  text('对手常发动卡 · '+actCur,24,44,22,'#1f2430','left','600');
-  text(v.n+' 场 · '+v.note,24,68,13,'#6b7280');
-  text('卡名',70,104,13,'#4b5563','left','600');
-  text('发动率',820,104,13,'#4b5563','right','600');
-  const imgs=rows.map(c=>ART[c.name]);
-  return Promise.all(imgs.map(loadImg)).then(pics=>{
-    rows.forEach((c,i)=>{
-      const y=TOP+i*RH;
-      if(i%2===0){x.fillStyle='#fafbfc';x.fillRect(16,y,W-32,RH)}
-      const im=pics[i];
-      if(im) x.drawImage(im,24,y+6,38,54);
-      else{x.fillStyle='#eef0f3';x.fillRect(24,y+6,38,54);
-        text(String(c.name||'?').slice(0,1),43,y+43,20,'#9aa1ad','center')}
-      text(c.name,72,y+34,16,'#1f2430','left','600');
-      text(c.rate+'%',820,y+34,17,'#c62828','right','600');
-      x.fillStyle='#eef0f2';x.fillRect(16,y+RH,W-32,1);
-    });
-    text('录像回放实录 · 发动率为下限 · '+D.meta.generated_at.slice(0,10),24,H-16,12,'#9aa1ad');
-    return new Promise(res=>cv.toBlob(res,'image/png'));
-  });
-}
-$('actImg').addEventListener('click',async()=>{
-  $('actStatus').textContent='正在生成…';
-  try{const b=await actToBlob();if(!b)throw new Error('toBlob failed');
-    saveBlob(b,'对手发动卡_'+actCur+'_'+(D.activate.generated_at||'').slice(0,10)+'.png');
-    $('actStatus').textContent='已下载 PNG';
-  }catch(e){$('actStatus').textContent='生成失败：'+e.message}
-});
-$('actCopy').addEventListener('click',async()=>{
-  $('actStatus').textContent='正在生成…';
-  try{const b=await actToBlob();if(!b)throw new Error('toBlob failed');
-    await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);
-    $('actStatus').textContent='已复制，可直接粘贴';
-  }catch(e){$('actStatus').textContent='复制失败，请用「生成图片」下载'}
-});
+function renderAll(){renderSegs();renderGroups();renderMeta();renderCompare();renderTable();renderOverview()}
 
 // ── 分享图：canvas 直出 PNG；卡图用内嵌 data URL，file:// 下 canvas 不被污染 ──
 function loadImg(src){
@@ -691,6 +601,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
-<script src="../assets/site_usage.js?v=202612012232-bbd6d1" data-page="winrate"></script>
+<script src="../assets/site_usage.js?v=202612012240-be8d84" data-page="winrate"></script>
 </body>
 </html>

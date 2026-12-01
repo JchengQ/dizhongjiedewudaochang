@@ -7,13 +7,24 @@
 <title>线上环境</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;
-  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3;--track:#e9ecf1;--up:#d64545;--down:#2e9e6b}
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--track:#e9ecf1;--up:#d64545;--down:#2e9e6b}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 .wrap{max-width:1000px;margin:0 auto;padding:22px 20px 60px}
-h1{font-size:21px;margin:0 0 4px}
+a.back{color:var(--accent);text-decoration:none;font-size:13px}
+.head{margin:12px 0 18px}
+h1{font-size:22px;margin:0 0 4px}
 .sub,.muted{color:var(--mute);font-size:12px}
-.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+/* 卡组彩图：QQ「卡组彩图」同款，白底图不放进夜间配色，单独衬白底 */
+.pie{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
+.pie img{display:block;width:100%;max-width:1100px;margin:0 auto;border-radius:6px}
+.pie .cap{color:#6b7280;font-size:12px;margin-top:8px;text-align:left}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat span{font-size:12px;color:var(--mute)}
+h2{font-size:16px;margin:22px 0 8px}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 input#q{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px}
 button.mini{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:13px}
@@ -28,71 +39,51 @@ tbody td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;ver
 tbody tr:hover{background:var(--hover)}
 .rank{color:var(--mute);font-variant-numeric:tabular-nums;min-width:32px}
 .num{font-variant-numeric:tabular-nums;white-space:nowrap}
-.cell{display:flex;align-items:center;gap:8px;min-width:0}
-.cell img{width:30px;height:43px;object-fit:cover;border-radius:4px;background:var(--thumb);cursor:pointer;flex:0 0 auto}
-.cell .ph{width:30px;height:43px;border-radius:4px;background:var(--thumb);color:var(--mute);
-  display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;flex:0 0 auto}
-.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
-.nm:hover,.cell img:hover,.cell .ph:hover{color:var(--accent)}
 .wr{font-variant-numeric:tabular-nums}
 .wr.hi{color:var(--up)}.wr.lo{color:var(--down)}
-.chips{display:flex;gap:5px;flex-wrap:wrap}
-.chip{border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:11.5px;color:var(--ink);cursor:pointer;background:var(--ctrl)}
-.chip:hover{border-color:var(--accent);color:var(--accent)}
-.chip b{font-variant-numeric:tabular-nums;font-weight:600}
-.bar{position:relative;height:6px;background:var(--track);border-radius:3px;overflow:hidden;min-width:46px;margin-top:3px}
+.bar{position:relative;height:5px;background:var(--track);border-radius:3px;overflow:hidden;min-width:46px;margin-top:3px}
 .bar i{display:block;height:100%;background:var(--accent)}
-.src{font-size:10.5px;color:var(--mute)}
 .tblwrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:72vh}
 .foot{margin-top:12px;color:var(--mute);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
 .pages{display:flex;gap:4px;flex-wrap:wrap}
 .pages button{min-width:30px;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:4px 7px;cursor:pointer;font-size:12.5px}
 .pages button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-/* 卡片详情抽屉：与 /top/ /card/ 同一实现，数据全在本地 */
-#cdMask{position:fixed;inset:0;background:rgba(15,18,22,.32);opacity:0;pointer-events:none;transition:opacity .16s;z-index:49}
-#cdMask.on{opacity:1;pointer-events:auto}
-#cd{position:fixed;right:0;top:0;height:100%;width:330px;max-width:90vw;background:var(--card);
-  border-left:1px solid var(--line);box-shadow:-10px 0 26px rgba(0,0,0,.14);z-index:50;
-  transform:translateX(103%);transition:transform .18s;display:flex;flex-direction:column;padding:14px 16px;overflow:auto}
-#cd.on{transform:none}
-.cdh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
-.cdh b{font-size:15px;line-height:1.35}
-#cdImg{width:132px;max-width:46%;border-radius:6px;margin:12px 0 10px;align-self:center}
-.cdt{font-size:12px;color:var(--mute);white-space:pre-line;margin-bottom:8px}
-.cdd{font-size:13px;line-height:1.7;white-space:pre-line}
 html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
-  --ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#222834;--track:#2b323d;--up:#ef6b6b;--down:#4cc593}
+  --ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--track:#2b323d;--up:#ef6b6b;--down:#4cc593}
 @media (max-width:700px){
   .wrap{padding:14px 10px calc(24px + env(safe-area-inset-bottom))}
-  h1{font-size:18px}
+  h1{font-size:19px}
+  .pie{padding:5px}
   tbody td,thead th{padding:5px 6px;font-size:12px}
   .tblwrap{max-height:64vh}
-  #cd{left:0;right:0;top:auto;bottom:0;width:auto;height:58vh;max-width:none;border-left:0;
-    border-top:1px solid var(--line);border-radius:14px 14px 0 0;transform:translateY(103%);
-    padding-bottom:calc(14px + env(safe-area-inset-bottom))}
-  #cd.on{transform:none}
-  #cdImg{width:96px;max-width:34%;margin:8px 0}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612012232-bbd6d1"></script>
+<script src="../assets/site_theme.js?v=202612012240-be8d84"></script>
 </head>
 <body>
 <div class="wrap">
-  <div style="margin-bottom:10px"><a href="../" style="color:var(--accent);text-decoration:none;font-size:13px">← 目录</a></div>
-  <div><h1>线上环境</h1><div class="sub" id="meta">载入中…</div></div>
+  <a class="back" href="../">← 目录</a>
+  <div class="head">
+    <h1>线上环境</h1>
+    <div class="sub" id="meta">载入中…</div>
+  </div>
 
+  <div class="pie" id="pieBox">
+    <img src="../data/meta_pie.webp?v=202612012240-be8d84" alt="天梯前100 大类分布">
+    <div class="cap">天梯前 100 名玩家当前卡组大类 · 每块贴该类代表卡 · 内环紫条 = 该类带「光与暗的仪式」的占比</div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>近 14 天卡组实战</h2>
   <div class="panel">
     <div class="row">
-      <button class="mini on" id="tabDeck">卡组榜</button>
-      <button class="mini" id="tabCard">搜卡反查</button>
       <input id="q" type="search" placeholder="搜卡组">
       <select id="sortSel">
         <option value="n">实战局数</option>
         <option value="rate">胜率</option>
         <option value="held">前百持有</option>
       </select>
-    </div>
-    <div class="row" style="justify-content:space-between;margin-top:8px">
       <div class="pages" id="pagesTop"></div><span class="muted" id="pageText"></span>
     </div>
   </div>
@@ -108,36 +99,20 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   <div class="foot">
     <span id="ver">数据版本 0</span>
     <span id="scopeNote"></span>
-    <span>发动率来自录像回放，是下限；带卡率按录像牌表，带卡≠发动</span>
   </div>
 </div>
-
-<div id="cdMask"></div>
-<div id="cd" role="dialog" aria-label="卡片详情">
-  <div class="cdh"><b id="cdName">—</b><button class="mini" id="cdX">关闭</button></div>
-  <img id="cdImg" alt="">
-  <div class="cdt" id="cdType"></div>
-  <div class="cdd" id="cdDesc"></div>
-</div>
-<script src="../data/online_meta_web_data.js?v=202612012232-bbd6d1"></script>
-<script src="../data/top_web_art.js?v=202612012232-bbd6d1"></script>
-<script src="../data/top_web_cards.js?v=202612012232-bbd6d1"></script>
+<script src="../data/online_meta_web_data.js?v=202612012240-be8d84"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const D=window.META_DATA, ART=window.TOP_ART||{}, CARDS=window.TOP_CARDS||{};
+  const D=window.META_DATA;
   if(!D||!D.decks){document.body.innerHTML='<div class="wrap panel">数据未加载：确认 data/online_meta_web_data.js 已生成。</div>';return}
-  const state={view:'deck',q:'',sort:'n',page:0,per:40};
+  const state={q:'',sort:'n',page:0,per:40};
   const pct=n=>(n==null?'—':Number(n).toFixed(1)+'%');
   const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const wrCls=r=>r>=60?'hi':(r>0&&r<40?'lo':'');
 
-  function thumb(code,name){
-    const src=ART[String(code)];
-    return src?`<img src="${src}" data-c="${code}" alt="">`
-      :`<div class="ph" data-c="${code}">${esc(String(name||'').slice(0,1))}</div>`;
-  }
-  function deckRows(){
+  function rows(){
     let a=D.decks.slice();
     const q=state.q.trim().toLowerCase();
     if(q)a=a.filter(x=>x.name.toLowerCase().includes(q));
@@ -145,31 +120,15 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     a.sort((x,y)=>(y[k]-x[k])||x.name.localeCompare(y.name,'zh'));
     return a;
   }
-  function cardRows(){
-    const q=state.q.trim().toLowerCase();
-    if(!q)return [];
-    const out=[];
-    for(const name in D.card_index){
-      if(name.toLowerCase().includes(q)){
-        for(const it of D.card_index[name])out.push(Object.assign({name},it));
-      }
-    }
-    out.sort((x,y)=>(y.rate-x.rate)||(y.n-x.n)||x.name.localeCompare(y.name,'zh'));
-    return out;
-  }
   function render(){
-    const cardView=state.view==='card';
-    $('thead').innerHTML=cardView
-      ?'<tr><th>卡片</th><th>卡组</th><th>发动/带卡率</th><th>次数</th><th>口径</th></tr>'
-      :'<tr><th style="width:40px">#</th><th>卡组</th><th class="sortable" data-k="n">实战</th>'
-       +'<th class="sortable" data-k="rate">胜率</th><th>先 / 后</th>'
-       +'<th class="sortable" data-k="held">前百持有</th><th>对手常遇卡</th></tr>';
+    $('thead').innerHTML='<tr><th style="width:40px">#</th><th>卡组</th>'
+      +'<th class="sortable" data-k="n">实战</th>'
+      +'<th class="sortable" data-k="rate">胜率</th><th>先 / 后</th>'
+      +'<th class="sortable" data-k="held">前百持有</th></tr>';
     document.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
-      if(cardView)return;
       state.sort=th.dataset.k;$('sortSel').value=th.dataset.k;state.page=0;render();
     });
-    $('sortSel').style.display=cardView?'none':'';
-    const a=cardView?cardRows():deckRows();
+    const a=rows();
     if(state.page>=Math.ceil(a.length/state.per))state.page=0;
     const total=Math.max(1,Math.ceil(a.length/state.per));
     let h='';const lo=Math.max(0,Math.min(state.page-2,total-5)),hi=Math.min(total,lo+5);
@@ -180,69 +139,35 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     $('pageText2').textContent=`${state.page+1}/${total}`;
     const page=a.slice(state.page*state.per,(state.page+1)*state.per);
     const start=state.page*state.per;
-    $('body').innerHTML=cardView
-      ? (page.map(r=>{
-          const src=ART[String(r.code)];
-          return `<tr><td><div class="cell">${thumb(r.code,r.name)}<span class="nm" data-c="${r.code}">${esc(r.name)}</span></div></td>`
-            +`<td>${esc(r.deck)}</td><td class="num">${pct(r.rate)}</td><td class="num">${r.n}</td>`
-            +`<td class="src">${r.source==='activate'?'发动':'带卡'}</td></tr>`;
-        }).join('')||`<tr><td colspan="5" class="muted">输入卡名查它在哪些卡组出现</td></tr>`)
-      : (page.map((r,i)=>{
-          const cards=r.view.cards||[];
-          const chips=cards.slice(0,4).map(c=>`<span class="chip" data-c="${c.code}">${esc(c.name)} <b>${pct(c.rate)}</b></span>`).join('');
-          return `<tr><td class="rank">${start+i+1}</td>`
-            +`<td><b>${esc(r.name)}</b></td>`
-            +`<td class="num">${r.n}</td>`
-            +`<td class="wr ${wrCls(r.rate)}">${pct(r.rate)}</td>`
-            +`<td class="num"><span class="${wrCls(r.first_rate)}">${pct(r.first_rate)}</span> / <span class="${wrCls(r.second_rate)}">${pct(r.second_rate)}</span></td>`
-            +`<td class="num">${r.held} <span class="muted">(${pct(r.held_rate)})</span></td>`
-            +`<td><div class="chips">${chips}</div><div class="src">${esc(r.view.title||'')}</div></td></tr>`;
-        }).join('')||`<tr><td colspan="7" class="muted">没有匹配的卡组</td></tr>`);
-    $('body').querySelectorAll('[data-c]').forEach(el=>{
-      if(el.dataset.c && el.dataset.c!=='0')el.onclick=()=>detail(+el.dataset.c);
-    });
+    $('body').innerHTML=page.map((r,i)=>{
+      const rate=Math.min(100,r.held_rate||0);
+      return `<tr><td class="rank">${start+i+1}</td>`
+        +`<td><b>${esc(r.name)}</b></td>`
+        +`<td class="num">${r.n}</td>`
+        +`<td class="wr ${wrCls(r.rate)}">${pct(r.rate)}</td>`
+        +`<td class="num"><span class="${wrCls(r.first_rate)}">${pct(r.first_rate)}</span> / <span class="${wrCls(r.second_rate)}">${pct(r.second_rate)}</span></td>`
+        +`<td class="num">${r.held} <span class="muted">(${pct(r.held_rate)})</span>`
+        +`<div class="bar"><i style="width:${rate}%"></i></div></td></tr>`;
+    }).join('')||'<tr><td colspan="6" class="muted">没有匹配的卡组</td></tr>';
   }
-  function detail(code){
-    const c=CARDS[String(code)]||{};
-    let nm='卡号 '+code;
-    for(const k in D.card_index){
-      for(const it of D.card_index[k])if(it.code===code){nm=k;break}
-      if(nm!=='卡号 '+code)break;
-    }
-    if(nm==='卡号 '+code){
-      outer: for(const d of D.decks)for(const x of (d.view.cards||[]))if(x.code===code){nm=x.name;break outer}
-    }
-    $('cdName').textContent=nm;
-    const src=ART[String(code)];
-    $('cdImg').style.display=src?'':'none';
-    if(src)$('cdImg').src=src;
-    $('cdType').textContent=c.t||'';
-    $('cdDesc').textContent=c.d||'本地暂无这张卡的文本';
-    $('cd').classList.add('on');$('cdMask').classList.add('on');
-  }
-  function closeDetail(){$('cd').classList.remove('on');$('cdMask').classList.remove('on')}
-  $('cdX').onclick=closeDetail;$('cdMask').onclick=closeDetail;
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
   $('q').oninput=e=>{state.q=e.target.value;state.page=0;render()};
   $('sortSel').onchange=e=>{state.sort=e.target.value;state.page=0;render()};
   $('prev').onclick=()=>{if(state.page>0){state.page--;render()}};
   $('next').onclick=()=>{state.page++;render()};
-  function switchView(v){
-    state.view=v;state.page=0;state.q='';$('q').value='';
-    $('tabDeck').classList.toggle('on',v==='deck');
-    $('tabCard').classList.toggle('on',v==='card');
-    $('q').placeholder=v==='deck'?'搜卡组':'输入卡名（如 灰流丽）';
-    render();
-  }
-  $('tabDeck').onclick=()=>switchView('deck');
-  $('tabCard').onclick=()=>switchView('card');
-  const o=D.overall&&D.overall.all||{};
-  $('meta').textContent=`前 ${D.days} 天 · ${D.n_duel} 小局 · 生成于 ${D.generated}（快照 ${D.snapshot}）`;
+
+  $('meta').textContent=`近 ${D.days} 天 · ${D.n_duel} 小局 · 更新于 ${D.generated}`;
   $('scopeNote').textContent=`高分段 ${D.high_score}+ 仅 ${D.n_high_duel} 局，仅供参考`;
+  const o=D.overall&&D.overall.all||{};
+  $('stats').innerHTML=[
+    ['前百玩家', '100'],
+    ['实战小局', D.n_duel],
+    ['整体先攻胜率', pct(o.first_rate)],
+    ['整体后攻胜率', pct(o.second_rate)],
+  ].map(([label,val])=>`<div class="stat"><b>${val}</b><span>${label}</span></div>`).join('');
   try{$('ver').textContent='数据版本 '+(window.SITE_VERSION||'0')}catch(e){}
   render();
 })();
 </script>
-<script src="../assets/site_usage.js?v=202612012232-bbd6d1" data-page="meta"></script>
+<script src="../assets/site_usage.js?v=202612012240-be8d84" data-page="meta"></script>
 </body>
 </html>
