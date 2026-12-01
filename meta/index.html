@@ -18,7 +18,20 @@ h1{font-size:22px;margin:0 0 4px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
 /* 卡组彩图：QQ「卡组彩图」同款，白底图不放进夜间配色，单独衬白底 */
 .pie{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
-.pie img{display:block;width:100%;max-width:1100px;margin:0 auto;border-radius:6px}
+.piefig{position:relative;width:100%;max-width:1100px;margin:0 auto}
+.piefig>img.pieimg{display:block;width:100%;border-radius:6px}
+/* 中心卡图叠加层：中心孔 = (800,580) 半径 104/1600，按百分比定位，随图缩放 */
+.centerOv{position:absolute;left:50%;top:51.79%;width:13%;aspect-ratio:1;transform:translate(-50%,-50%);
+  border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+  overflow:hidden;box-shadow:0 0 0 1px rgba(0,0,0,.05)}
+.centerOv[hidden]{display:none}
+.centerOv img{height:78%;width:auto;max-width:78%;object-fit:contain}
+.centers{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:9px;text-align:left}
+.centers .lbl{color:#6b7280;font-size:12px;margin-right:2px}
+.centers button{border:1px solid #e5e7eb;background:#fff;color:#374151;border-radius:999px;
+  padding:3px 10px;font-size:12.5px;cursor:pointer;line-height:1.5}
+.centers button:hover{border-color:#2563eb;color:#2563eb}
+.centers button.on{background:#2563eb;border-color:#2563eb;color:#fff}
 .pie .cap{color:#6b7280;font-size:12px;margin-top:8px;text-align:left}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
@@ -58,7 +71,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   .tblwrap{max-height:64vh}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612012240-be8d84"></script>
+<script src="../assets/site_theme.js?v=202612012240-c4e829"></script>
 </head>
 <body>
 <div class="wrap">
@@ -68,9 +81,13 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     <div class="sub" id="meta">载入中…</div>
   </div>
 
-  <div class="pie" id="pieBox">
-    <img src="../data/meta_pie.webp?v=202612012240-be8d84" alt="天梯前100 大类分布">
+  <div class="pie" id="pieBox" data-center="../data/center/">
+    <div class="piefig" id="pieFig">
+      <img class="pieimg" src="../data/meta_pie.webp?v=202612012240-c4e829" alt="天梯前100 大类分布">
+      <div class="centerOv" id="centerOv" hidden><img id="centerImg" alt=""></div>
+    </div>
     <div class="cap">天梯前 100 名玩家当前卡组大类 · 每块贴该类代表卡 · 内环紫条 = 该类带「光与暗的仪式」的占比</div>
+    <div class="centers" id="centers"><span class="lbl">中心卡图</span></div>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -101,7 +118,8 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     <span id="scopeNote"></span>
   </div>
 </div>
-<script src="../data/online_meta_web_data.js?v=202612012240-be8d84"></script>
+<script src="../data/online_meta_web_data.js?v=202612012240-c4e829"></script>
+<script src="../data/meta_pie_center.js?v=202612012240-c4e829"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -155,6 +173,27 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   $('prev').onclick=()=>{if(state.page>0){state.page--;render()}};
   $('next').onclick=()=>{state.page++;render()};
 
+  // 中心卡图：点类名把中心孔换成该类代表卡，再点一次恢复整图（判据卡）。
+  // 只换展示，内环紫条与占比一律不动。
+  const PC=window.PIE_CENTER||{items:[]};
+  const cPrefix=$('pieBox').dataset.center||'data/center/';
+  const cBar=$('centers');
+  let cCur=null;
+  function markCenter(){
+    cBar.querySelectorAll('button').forEach(x=>x.classList.toggle('on',+x.dataset.code===cCur));
+  }
+  function pickCenter(code){
+    if(cCur===code){cCur=null;$('centerOv').hidden=true;}
+    else{cCur=code;$('centerImg').src=cPrefix+code+'.webp';$('centerOv').hidden=false;}
+    markCenter();
+  }
+  PC.items.forEach(it=>{
+    const b=document.createElement('button');
+    b.textContent=it.cat;b.dataset.code=it.code;
+    b.onclick=()=>pickCenter(it.code);
+    cBar.appendChild(b);
+  });
+
   $('meta').textContent=`近 ${D.days} 天 · ${D.n_duel} 小局 · 更新于 ${D.generated}`;
   $('scopeNote').textContent=`高分段 ${D.high_score}+ 仅 ${D.n_high_duel} 局，仅供参考`;
   const o=D.overall&&D.overall.all||{};
@@ -168,6 +207,6 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   render();
 })();
 </script>
-<script src="../assets/site_usage.js?v=202612012240-be8d84" data-page="meta"></script>
+<script src="../assets/site_usage.js?v=202612012240-c4e829" data-page="meta"></script>
 </body>
 </html>

@@ -54,6 +54,9 @@ tbody tr:hover{background:var(--hover)}
 #cdImg{width:132px;max-width:46%;border-radius:6px;margin:12px 0 10px;align-self:center}
 .cdt{font-size:12px;color:var(--mute);white-space:pre-line;margin-bottom:8px}
 .cdd{font-size:13px;line-height:1.7;white-space:pre-line}
+.cdi{display:none;font-size:13px;line-height:1.7;margin-top:12px;padding:10px 11px;border-radius:8px;
+  background:var(--hover);border-left:3px solid var(--accent)}
+.cdi b{display:block;font-size:12px;color:var(--accent);margin-bottom:4px}
 html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
   --ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#222834;--track:#2b323d}
 @media (max-width:700px){
@@ -68,7 +71,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   #cdImg{width:96px;max-width:34%;margin:8px 0}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612012240-be8d84"></script>
+<script src="../assets/site_theme.js?v=202612012240-c4e829"></script>
 </head>
 <body>
 <div class="wrap">
@@ -119,11 +122,12 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   <img id="cdImg" alt="">
   <div class="cdt" id="cdType"></div>
   <div class="cdd" id="cdDesc"></div>
+  <div class="cdi" id="cdInsight"><b>实战点评</b><span id="cdInsightText"></span></div>
 </div>
 
-<script src="../data/card_rank_web_data.js?v=202612012240-be8d84"></script>
-<script src="../data/top_web_art.js?v=202612012240-be8d84"></script>
-<script src="../data/top_web_cards.js?v=202612012240-be8d84"></script>
+<script src="../data/card_rank_web_data.js?v=202612012240-c4e829"></script>
+<script src="../data/top_web_art.js?v=202612012240-c4e829"></script>
+<script src="../data/top_web_cards.js?v=202612012240-c4e829"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -193,6 +197,9 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     if(src)$('cdImg').src=src;
     $('cdType').textContent=c.t||'';
     $('cdDesc').textContent=c.d||'本地暂无这张卡的文本';
+    const tip=(D.insights||{})[String(code)]||'';
+    $('cdInsightText').textContent=tip;
+    $('cdInsight').style.display=tip?'':'none';
     $('cd').classList.add('on');$('cdMask').classList.add('on');
   }
   function closeDetail(){$('cd').classList.remove('on');$('cdMask').classList.remove('on')}
@@ -210,6 +217,6 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   scopeBtns();render();
 })();
 </script>
-<script src="../assets/site_usage.js?v=202612012240-be8d84" data-page="card"></script>
+<script src="../assets/site_usage.js?v=202612012240-c4e829" data-page="card"></script>
 </body>
 </html>
