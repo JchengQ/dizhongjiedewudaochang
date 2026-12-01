@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>卡片统计</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3;--track:#e9ecf1;--b1:#3498db;--b2:#f1c40f;--b3:#e74c3c}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:21px;margin:0 0 4px}
+.sub,.muted{color:var(--mute);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input#q{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px}
+button.mini{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:13px}
+button.mini.on{background:var(--accent);border-color:var(--accent);color:#fff}
+select{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+thead th{position:sticky;top:0;background:var(--thead);color:var(--mute);font-size:12px;font-weight:600;
+  text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+thead th.sortable{cursor:pointer}
+thead th.sortable:hover{color:var(--accent)}
+tbody td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+tbody tr:hover{background:var(--hover)}
+.rank{color:var(--mute);font-variant-numeric:tabular-nums;min-width:32px}
+.cardcell{display:flex;align-items:center;gap:10px;min-width:0}
+.cardcell img{width:32px;height:46px;object-fit:cover;border-radius:4px;background:var(--thumb);cursor:pointer;flex:0 0 auto}
+.cardcell .ph{width:32px;height:46px;border-radius:4px;background:var(--thumb);color:var(--mute);
+  display:flex;align-items:center;justify-content:center;font-size:11px;cursor:pointer;flex:0 0 auto}
+.nm{font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.nm:hover,.cardcell img:hover,.cardcell .ph:hover{color:var(--accent)}
+.bar{position:relative;height:14px;background:var(--track);border-radius:7px;overflow:hidden;min-width:120px}
+.bar i{display:block;height:100%;float:left}
+.bar i.s1{background:var(--b1)}.bar i.s2{background:var(--b2)}.bar i.s3{background:var(--b3)}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.tblwrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:72vh}
+.foot{margin-top:12px;color:var(--mute);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.pages{display:flex;gap:4px;flex-wrap:wrap}
+.pages button{min-width:30px;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:4px 7px;cursor:pointer;font-size:12.5px}
+.pages button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+/* 卡片详情抽屉：与 /top/ 同一实现，数据全在本地 */
+#cdMask{position:fixed;inset:0;background:rgba(15,18,22,.32);opacity:0;pointer-events:none;transition:opacity .16s;z-index:49}
+#cdMask.on{opacity:1;pointer-events:auto}
+#cd{position:fixed;right:0;top:0;height:100%;width:330px;max-width:90vw;background:var(--card);
+  border-left:1px solid var(--line);box-shadow:-10px 0 26px rgba(0,0,0,.14);z-index:50;
+  transform:translateX(103%);transition:transform .18s;display:flex;flex-direction:column;padding:14px 16px;overflow:auto}
+#cd.on{transform:none}
+.cdh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.cdh b{font-size:15px;line-height:1.35}
+#cdImg{width:132px;max-width:46%;border-radius:6px;margin:12px 0 10px;align-self:center}
+.cdt{font-size:12px;color:var(--mute);white-space:pre-line;margin-bottom:8px}
+.cdd{font-size:13px;line-height:1.7;white-space:pre-line}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
+  --ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#222834;--track:#2b323d}
+@media (max-width:700px){
+  .wrap{padding:14px 10px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:18px}
+  tbody td,thead th{padding:5px 6px;font-size:12px}
+  .tblwrap{max-height:64vh}
+  #cd{left:0;right:0;top:auto;bottom:0;width:auto;height:58vh;max-width:none;border-left:0;
+    border-top:1px solid var(--line);border-radius:14px 14px 0 0;transform:translateY(103%);
+    padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  #cd.on{transform:none}
+  #cdImg{width:96px;max-width:34%;margin:8px 0}
+}
+</style>
+<script src="../assets/site_theme.js?v=202612012118-594b7e"></script>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px"><a href="../" style="color:var(--accent);text-decoration:none;font-size:13px">← 目录</a></div>
+  <div><h1>卡片统计</h1><div class="sub" id="meta">载入中…</div></div>
+
+  <div class="panel">
+    <div class="row" id="scopeBtns"></div>
+    <div class="row" style="margin-top:8px">
+      <input id="q" type="search" placeholder="搜卡名">
+      <select id="sortSel">
+        <option value="users">投入人数</option>
+        <option value="rate">投入率≈人数</option>
+        <option value="copies">总张数</option>
+        <option value="b3">带3张+人数</option>
+        <option value="name">卡名</option>
+      </select>
+      <span class="muted" id="hint"></span>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="pages" id="pagesTop"></div><span class="muted" id="pageText"></span>
+    </div>
+  </div>
+
+  <div class="tblwrap"><table id="tbl">
+    <thead><tr>
+      <th style="width:44px">#</th>
+      <th>卡片</th>
+      <th class="sortable" data-k="users">投入</th>
+      <th>带1/2/3+（占样本）</th>
+      <th class="sortable" data-k="copies">张数</th>
+    </tr></thead>
+    <tbody id="body"></tbody>
+  </table></div>
+
+  <div class="row" style="justify-content:center;margin-top:12px">
+    <button class="mini" id="prev">上一页</button><span class="muted" id="pageText2"></span>
+    <button class="mini" id="next">下一页</button>
+  </div>
+  <div class="foot">
+    <span id="ver">数据版本 0</span>
+    <span>样本=前百里有可用牌表的人数；括号=投入人数/样本</span>
+    <span>蓝=带1张 / 黄=2张 / 红=3张及以上；异画已归并</span>
+  </div>
+</div>
+
+<div id="cdMask"></div>
+<div id="cd" role="dialog" aria-label="卡片详情">
+  <div class="cdh"><b id="cdName">—</b><button class="mini" id="cdX">关闭</button></div>
+  <img id="cdImg" alt="">
+  <div class="cdt" id="cdType"></div>
+  <div class="cdd" id="cdDesc"></div>
+</div>
+
+<script src="../data/card_rank_web_data.js?v=202612012118-594b7e"></script>
+<script src="../data/top_web_art.js?v=202612012118-594b7e"></script>
+<script src="../data/top_web_cards.js?v=202612012118-594b7e"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const D=window.CARD_RANK, ART=window.TOP_ART||{}, CARDS=window.TOP_CARDS||{};
+  if(!D||!D.scopes){document.body.innerHTML='<div class="wrap panel">数据未加载：确认 data/card_rank_web_data.js 已生成。</div>';return}
+  const SCOPES=[['total','总榜'],['main','非额外'],['extra','额外'],['side','备牌']];
+  const state={scope:'total',q:'',sort:'users',page:0,per:60};
+  const N=D.sample||1;
+  const pct=n=>(100*n/N).toFixed(1)+'%';
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  function scopeBtns(){
+    $('scopeBtns').innerHTML=SCOPES.map(([k,n])=>
+      `<button class="mini${k===state.scope?' on':''}" data-s="${k}">${n} <span class="muted">${(D.scopes[k]||[]).length}</span></button>`
+    ).join('');
+    $('scopeBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      state.scope=b.dataset.s;state.page=0;scopeBtns();render();
+    });
+  }
+  function rows(){
+    let a=(D.scopes[state.scope]||[]).slice();
+    const q=state.q.trim().toLowerCase();
+    if(q)a=a.filter(r=>r.name.toLowerCase().includes(q)||String(r.code)===q);
+    const k=state.sort;
+    if(k==='name')a.sort((x,y)=>x.name.localeCompare(y.name,'zh'));
+    else a.sort((x,y)=>(y[k]-x[k])||x.name.localeCompare(y.name,'zh'));
+    return a;
+  }
+  function pages(n){
+    const total=Math.max(1,Math.ceil(n/state.per));
+    let h='';
+    const lo=Math.max(0,Math.min(state.page-2,total-5)), hi=Math.min(total,lo+5);
+    for(let i=lo;i<hi;i++)h+=`<button class="${i===state.page?'on':''}" data-p="${i}">${i+1}</button>`;
+    $('pagesTop').innerHTML=h;
+    $('pagesTop').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.page=+b.dataset.p;render();window.scrollTo(0,0)});
+    $('pageText').textContent=`${state.page+1}/${total} 页`;
+    $('pageText2').textContent=`${state.page+1}/${total}`;
+  }
+  function render(){
+    const a=rows();
+    if(state.page>=Math.ceil(a.length/state.per))state.page=0;
+    pages(a.length);
+    $('hint').textContent=`搜到 ${a.length} 张 · 样本 ${N} 人`;
+    const page=a.slice(state.page*state.per,(state.page+1)*state.per);
+    const start=state.page*state.per;
+    $('body').innerHTML=page.map((r,i)=>{
+      const src=ART[String(r.code)];
+      const thumb=src?`<img src="${src}" data-c="${r.code}" alt="">`
+        :`<div class="ph" data-c="${r.code}">${esc(r.name.slice(0,1))}</div>`;
+      const w1=100*r.b1/N,w2=100*r.b2/N,w3=100*r.b3/N;
+      const bar=`<div class="bar"><i class="s1" style="width:${w1}%"></i><i class="s2" style="width:${w2}%"></i><i class="s3" style="width:${w3}%"></i></div>`;
+      return `<tr><td class="rank">${start+i+1}</td>`
+        +`<td><div class="cardcell">${thumb}<span class="nm" data-c="${r.code}">${esc(r.name)}</span></div></td>`
+        +`<td class="num">${r.users}/${N} <span class="muted">(${pct(r.users)})</span></td>`
+        +`<td>${bar} <span class="muted">${r.b1}/${r.b2}/${r.b3}</span></td>`
+        +`<td class="num">${r.copies}</td></tr>`;
+    }).join('')||'<tr><td colspan="5" class="muted">没有匹配的卡</td></tr>';
+    $('body').querySelectorAll('[data-c]').forEach(el=>el.onclick=()=>detail(+el.dataset.c));
+  }
+  function detail(code){
+    const c=CARDS[String(code)]||{};
+    let nm='卡号 '+code;
+    for(const k of SCOPES)for(const r of (D.scopes[k[0]]||[]))if(r.code===code){nm=r.name;break}
+    $('cdName').textContent=nm;
+    const src=ART[String(code)];
+    $('cdImg').style.display=src?'':'none';
+    if(src)$('cdImg').src=src;
+    $('cdType').textContent=c.t||'';
+    $('cdDesc').textContent=c.d||'本地暂无这张卡的文本';
+    $('cd').classList.add('on');$('cdMask').classList.add('on');
+  }
+  function closeDetail(){$('cd').classList.remove('on');$('cdMask').classList.remove('on')}
+  $('cdX').onclick=closeDetail;$('cdMask').onclick=closeDetail;
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+  $('q').oninput=e=>{state.q=e.target.value;state.page=0;render()};
+  $('sortSel').onchange=e=>{state.sort=e.target.value;state.page=0;render()};
+  $('prev').onclick=()=>{if(state.page>0){state.page--;render()}};
+  $('next').onclick=()=>{state.page++;render()};
+  document.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
+    state.sort=th.dataset.k;$('sortSel').value=th.dataset.k;state.page=0;render();
+  });
+  $('meta').textContent=`前 ${D.n_top} 名 · 样本 ${D.sample} 人 · 生成于 ${D.generated}${D.snapshot?' · 榜单快照 '+D.snapshot:''}`;
+  try{$('ver').textContent='数据版本 '+(window.SITE_VERSION||'0')}catch(e){}
+  scopeBtns();render();
+})();
+</script>
+<script src="../assets/site_usage.js?v=202612012118-594b7e" data-page="card"></script>
+</body>
+</html>
