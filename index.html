@@ -17,8 +17,7 @@ h1{font-size:22px;margin:0 0 22px}
 a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
 a.card:hover{border-color:var(--accent);transform:translateY(-2px)}
 a.card:active{transform:none}
-.card h2{font-size:16px;margin:0 0 6px;color:var(--accent)}
-.card p{margin:0;color:var(--mute);font-size:13px}
+.card h2{font-size:16px;margin:0;color:var(--accent)}
 .path{margin-top:10px;font:12px ui-monospace,Consolas,monospace;color:var(--path);display:flex;gap:10px;flex-wrap:wrap}
 .hits{font-family:-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
 .foot{margin-top:24px;display:flex;gap:16px;flex-wrap:wrap;color:var(--path);font-size:12px}
@@ -26,7 +25,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
 html[data-theme="dark"] body::before{opacity:.16}
 @media (max-width:600px){.wrap{padding:22px 14px 40px}h1{font-size:19px}a.card{padding:15px 16px}}
 </style>
-<script src="assets/site_theme.js?v=202612021630-9f3e0c"></script>
+<script src="assets/site_theme.js?v=202612021630-a97c2c"></script>
 </head>
 <body>
 <div class="wrap">
@@ -34,37 +33,31 @@ html[data-theme="dark"] body::before{opacity:.16}
   <div class="cards">
     <a class="card" href="note/">
       <h2>地中笔记</h2>
-      <p>单卡解析 · 操作细节 · 对阵经验</p>
       <div class="path"><span>/note/</span><span class="hits" data-hits="note" hidden></span></div>
     </a>
     <a class="card" href="deck/">
       <h2>卡组数据</h2>
-      <p>近14天对位 · 前百战术分布 · 战术对战胜率</p>
       <div class="path"><span>/deck/</span><span class="hits" data-hits="deck" hidden></span></div>
     </a>
     <a class="card" href="top/">
       <h2>前排卡组</h2>
-      <p>MyCard 前百牌表 · 分数 · 本月战绩</p>
       <div class="path"><span>/top/</span><span class="hits" data-hits="top" hidden></span></div>
     </a>
     <a class="card" href="card/">
       <h2>卡片统计</h2>
-      <p>前百单卡投入榜 · 总榜/主卡/额外/备牌</p>
       <div class="path"><span>/card/</span><span class="hits" data-hits="card" hidden></span></div>
     </a>
     <a class="card" href="meta/">
       <h2>线上环境</h2>
-      <p>前百卡组彩图 · 近14天卡组实战</p>
       <div class="path"><span>/meta/</span><span class="hits" data-hits="meta" hidden></span></div>
     </a>
     <a class="card" href="winrate/">
       <h2>起手胜率查询</h2>
-      <p>单卡起手 · 分先后攻 · 分卡组</p>
       <div class="path"><span>/winrate/</span><span class="hits" data-hits="winrate" hidden></span></div>
     </a>
   </div>
   <div class="foot"><span id="ver">数据版本 202612021630</span><span id="usage" data-usage="both" hidden></span></div>
 </div>
-<script src="assets/site_usage.js?v=202612021630-9f3e0c" data-page="home"></script>
+<script src="assets/site_usage.js?v=202612021630-a97c2c" data-page="home"></script>
 </body>
 </html>

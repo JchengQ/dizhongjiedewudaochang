@@ -60,7 +60,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c;
   --totalbg:rgba(99,102,241,.18);--totalline:rgba(129,140,248,.55)}
 </style>
-<script src="../assets/site_theme.js?v=202612021630-9f3e0c"></script>
+<script src="../assets/site_theme.js?v=202612021630-a97c2c"></script>
 </head>
 <body>
 <div class="wrap">
@@ -69,7 +69,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
 
   <div class="panel" id="muPanel">
     <div class="row" style="justify-content:space-between">
-      <div><b style="font-size:14px">近14天卡组对位</b><span class="muted" id="muMeta"></span></div>
+      <div><b style="font-size:14px">卡组对位</b><span class="muted" id="muMeta"></span></div>
       <span><button class="mini" id="muImg">生成图</button>
         <button class="mini" id="muCopy">复制图</button>
         <span class="muted" id="muStatus"></span></span>
@@ -111,7 +111,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   </div>
 </div>
 
-<script src="../data/deck_web_data.js?v=202612021630-9f3e0c"></script>
+<script src="../data/deck_web_data.js?v=202612021630-a97c2c"></script>
 <script>
 const D = window.DECK_DATA;
 const $ = id => document.getElementById(id);
@@ -134,7 +134,7 @@ function colorOf(rate,blue){
   if(rate<=.45) return 'rgba('+(blue?'66,139,202':'27,127,75')+','+(0.12+Math.min(0.33,(.5-rate)*1.1))+')';
   return 'rgba(127,127,127,.10)';
 }
-$('meta').textContent='近 '+D.meta.days+' 天 · '+esc(D.meta.generated_at||'');
+$('meta').textContent='近 '+D.meta.days+' 天 · 更新于 '+esc(String(D.meta.generated_at||'').slice(0,16));
 
 // ── 近14天卡组对位矩阵：与 matchup_daily 同口径（双方前百，格=行视角胜率）──
 // 口径三档：总 / 先手（行=先手方）/ 后手（行=后手方）。先手、后手是**不同的小局**，
@@ -323,7 +323,7 @@ function renderMu(){
   $('muMeta').textContent=' · '+(M.n_match||0)+'场 / '+(M.n_duel||0)+'小局 · 双方前百';
   $('muHint').textContent=(muMode==='all'?'红≥55% 蓝≤45%'
     :'行='+(muMode==='first'?'先手':'后手')+'方 · 两向各自算，不互补')
-    +' · 均胜=各对手等权平均 · 点表头切换排序（↓高→低 / ↑低→高）';
+    +' · 均胜=各对手等权平均';
   $('muTable').innerHTML=muHtml();
 }
 $('muModeBtns').addEventListener('click',e=>{
@@ -374,7 +374,7 @@ function renderTactics(){
   const td=D.tactics&&D.tactics.distribution;
   if(!td||!td.segments){$('tacPanel').hidden=true;return}
   const segs=td.segments,total=td.total||segs.reduce((a,s)=>a+s.n,0);
-  $('tacMeta').textContent=' · 近 '+D.meta.days+' 天 · '+esc(td.generated||'');
+  $('tacMeta').textContent=' · 近 '+D.meta.days+' 天 · '+esc(String(td.generated||'').slice(0,16));
   const cv=$('tacDonut'),S=2,W=300;
   cv.width=W*S; cv.height=W*S;
   const x=cv.getContext('2d'); x.scale(S,S);
@@ -589,6 +589,6 @@ if(!D){document.body.innerHTML='<div class="wrap panel">数据未加载：确认
 else{renderMu();renderTactics();renderTm()}
 if(D) document.addEventListener('themechange',()=>renderTactics());
 </script>
-<script src="../assets/site_usage.js?v=202612021630-9f3e0c" data-page="deck"></script>
+<script src="../assets/site_usage.js?v=202612021630-a97c2c" data-page="deck"></script>
 </body>
 </html>

@@ -20,7 +20,6 @@ h1{font-size:22px;margin:0 0 4px}
 .pie{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
 .piefig{width:100%;max-width:1100px;margin:0 auto}
 .piefig>img.pieimg{display:block;width:100%;border-radius:6px}
-.pie .cap{color:#6b7280;font-size:12px;margin-top:8px;text-align:left}
 .stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
 .stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
 .stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
@@ -59,7 +58,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   .tblwrap{max-height:64vh}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612021630-9f3e0c"></script>
+<script src="../assets/site_theme.js?v=202612021630-a97c2c"></script>
 </head>
 <body>
 <div class="wrap">
@@ -71,9 +70,8 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
 
   <div class="pie" id="pieBox">
     <div class="piefig" id="pieFig">
-      <img class="pieimg" src="../data/meta_pie.webp?v=202612021630-9f3e0c" alt="天梯前100 大类分布">
+      <img class="pieimg" src="../data/meta_pie.webp?v=202612021630-a97c2c" alt="天梯前100 大类分布">
     </div>
-    <div class="cap">天梯前 100 名玩家当前卡组大类 · 每块贴该类代表卡 · 内环紫条 = 该类带「光与暗的仪式」的占比</div>
   </div>
 
   <div class="stats" id="stats"></div>
@@ -100,11 +98,10 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     <button class="mini" id="next">下一页</button>
   </div>
   <div class="foot">
-    <span id="ver">数据版本 0</span>
     <span id="scopeNote"></span>
   </div>
 </div>
-<script src="../data/online_meta_web_data.js?v=202612021630-9f3e0c"></script>
+<script src="../data/online_meta_web_data.js?v=202612021630-a97c2c"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
@@ -158,7 +155,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   $('prev').onclick=()=>{if(state.page>0){state.page--;render()}};
   $('next').onclick=()=>{state.page++;render()};
 
-  $('meta').textContent=`近 ${D.days} 天 · ${D.n_duel} 小局 · 更新于 ${D.generated}`;
+  $('meta').textContent=`近 ${D.days} 天 · ${D.n_duel} 小局 · 更新于 ${String(D.generated||'').slice(0,16)}`;
   $('scopeNote').textContent=`高分段 ${D.high_score}+ 仅 ${D.n_high_duel} 局，仅供参考`;
   const o=D.overall&&D.overall.all||{};
   $('stats').innerHTML=[
@@ -167,10 +164,9 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
     ['整体先攻胜率', pct(o.first_rate)],
     ['整体后攻胜率', pct(o.second_rate)],
   ].map(([label,val])=>`<div class="stat"><b>${val}</b><span>${label}</span></div>`).join('');
-  try{$('ver').textContent='数据版本 '+(window.SITE_VERSION||'0')}catch(e){}
   render();
 })();
 </script>
-<script src="../assets/site_usage.js?v=202612021630-9f3e0c" data-page="meta"></script>
+<script src="../assets/site_usage.js?v=202612021630-a97c2c" data-page="meta"></script>
 </body>
 </html>

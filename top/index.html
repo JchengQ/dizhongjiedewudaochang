@@ -90,7 +90,7 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612021630-9f3e0c"></script>
+<script src="../assets/site_theme.js?v=202612021630-a97c2c"></script>
 </head>
 <body>
 <div class="wrap">
@@ -130,10 +130,10 @@ html[data-theme="dark"] .t{background:var(--thumb)}
   <div class="cdd" id="cdDesc"></div>
 </aside>
 
-<script src="../data/top_web_data.js?v=202612021630-9f3e0c"></script>
-<script src="../data/top_web_cards.js?v=202612021630-9f3e0c"></script>
-<script src="../data/top_web_art.js?v=202612021630-9f3e0c"></script>
-<script src="../assets/site_usage.js?v=202612021630-9f3e0c" data-page="top"></script>
+<script src="../data/top_web_data.js?v=202612021630-a97c2c"></script>
+<script src="../data/top_web_cards.js?v=202612021630-a97c2c"></script>
+<script src="../data/top_web_art.js?v=202612021630-a97c2c"></script>
+<script src="../assets/site_usage.js?v=202612021630-a97c2c" data-page="top"></script>
 <script>
 const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
 const ART = window.TOP_ART || {};
@@ -362,7 +362,7 @@ function render(){
   $('pageText2').textContent = '第 ' + page + ' / ' + pages + ' 页';
   $('prev').disabled = page <= 1;
   $('next').disabled = page >= pages;
-  $('hint').textContent = key ? ('搜到 ' + rows.length + ' 人') : ('共 ' + rows.length + ' 人');
+  $('hint').textContent = key ? ('搜到 ' + rows.length + ' 人') : '';
   // 深链：#r3 或 ?rank=3 直接展开该名次（分享某人的牌表用）；目标不在本页就先翻过去
   const m = /#r(\d+)/.exec(location.hash) || /[?&]rank=(\d+)/.exec(location.search);
   if(m){
@@ -411,8 +411,8 @@ $('prev').addEventListener('click', () => { if(page > 1){ page--; render(); wind
 $('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
 
 const m = D.meta || {};
-$('meta').textContent = 'MC 官方榜单 · ' + (m.auto_at || '每小时') +
-  '更新 · 数据 ' + (m.generated_at || '—');
+$('meta').textContent = 'MC 官方榜单 · ' + (m.auto_at || '每小时') + '更新 · '
+  + String(m.generated_at || '—').slice(0, 16);
 render();
 </script>
 </body>
