@@ -98,7 +98,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
 html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
-<script src="../assets/site_theme.js?v=202612021630-a97c2c"></script>
+<script src="../assets/site_theme.js?v=202612021630-1e4363"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -139,15 +139,15 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
     <div class="row">
       <label>门槛</label>
       <span class="muted">先手 ≥</span><input id="minFirst" type="number" min="0" style="width:60px">
-      <span class="muted">行 · 后手 ≥</span><input id="minSecond" type="number" min="0" style="width:60px">
-      <span class="muted">行</span>
+      <span class="muted">次 · 后手 ≥</span><input id="minSecond" type="number" min="0" style="width:60px">
+      <span class="muted">次</span>
       <select id="thLogic"><option value="and">和</option><option value="or">或</option></select>
       <button class="mini" id="resetTh">恢复默认</button>
     </div>
     <div class="row">
       <label>出图</label>
       <span class="muted">前</span><input id="outRows" type="number" min="1" value="20" style="width:62px">
-      <span class="muted">行</span>
+      <span class="muted">张</span>
       <button class="mini" id="makeImg">生成图片</button>
       <button class="mini" id="copyImg">复制图片</button>
       <span class="muted" id="imgStatus"></span>
@@ -176,8 +176,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202612021630-a97c2c"></script>
-<script src="../data/opening_web_art.js?v=202612021630-a97c2c"></script>
+<script src="../data/opening_web_data.js?v=202612021630-1e4363"></script>
+<script src="../data/opening_web_art.js?v=202612021630-1e4363"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -196,12 +196,12 @@ if (!D) {
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function pct(v){return v==null||v===undefined?'—':Math.round(v*100)+'%'}
 function nz(v){return v==null||v===undefined?'—':String(v)}
-// 二项比例 95% Wilson 区间：k=胜局数，n=样本；n=0 返回 null（显示「—」）。
+// 二项比例 90% Wilson 区间：k=胜局数，n=样本；n=0 返回 null（显示「—」）。
 // 用精确胜局数而非四舍五入的 rate 反推，小样本（n=1~3）才不会算出越界区间。
 function wilson(k,n,z){
   k=Number(k); n=Number(n);
   if(!n||n<=0||k==null||isNaN(k)) return null;
-  z=z||1.96;
+  z=z||1.645;
   const p=k/n, d=1+z*z/n;
   const c=(p+z*z/(2*n))/d;
   const h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
@@ -227,7 +227,7 @@ function deltaHTML(c,seat){
 }
 function cell(rate,n,wins){
   const ci=wilson(wins,n);
-  return '<b>'+pct(rate)+'</b><small>'+(ci?Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100)+' · ':'')+nz(n)+' 行</small>';
+  return '<b>'+pct(rate)+'</b><small>'+(ci?Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100)+' · ':'')+nz(n)+' 次</small>';
 }
 function thumb(name){
   const src=ART[name], first=esc(String(name||'?').slice(0,1));
@@ -351,7 +351,7 @@ function renderMeta(){
   const items=[
     ['范围',label],
     ['对局',nz(s.n_duels)+' 局'],
-    ['起手行',nz(s.n_rows)+' 行'+(state.pop==='one'?'（仅前百方）':'')],
+    ['起手次数',nz(s.n_rows)+' 次'+(state.pop==='one'?'（仅前百方）':'')],
     ['达标卡',eligibleCount(s)+'/'+s.cards.length+' 张'],
     ['先手均值',pct(s.first_win_rate)],['后手均值',pct(s.second_win_rate)],
     ['窗口',D.meta.days+' 天']
@@ -402,7 +402,7 @@ function renderTable(){
     const a=c.first||{},b=c.second||{};
     const n=a.n+b.n;
     return '<tr><td><span class="cardcell">'+thumb(c.card)+'<span>'+esc(c.card)+
-      (n<8?' <span class="muted" style="font-size:11px">('+n+'行)</span>':'')+'</span></span></td>'+
+      (n<8?' <span class="muted" style="font-size:11px">('+n+'次)</span>':'')+'</span></span></td>'+
       '<td>'+cell(a.with_rate,a.n,a.wins)+'</td>'+
       '<td>'+cell(a.without_rate,a.n_without,a.wins_without)+'</td>'+
       '<td>'+deltaHTML(c,'first')+'</td><td>'+cell(b.with_rate,b.n,b.wins)+'</td>'+
@@ -416,7 +416,7 @@ function renderTable(){
 function mcCard(c){
   const a=c.first||{},b=c.second||{};
   return '<div class="mc"><div class="mc-head">'+thumb(c.card)+
-    '<span class="mc-name">'+esc(c.card)+'</span><span class="mc-n">'+(a.n+b.n)+' 行</span></div>'+
+    '<span class="mc-name">'+esc(c.card)+'</span><span class="mc-n">'+(a.n+b.n)+' 次</span></div>'+
     '<div class="mc-row"><span class="mc-seat">先手</span>'+
       '<span>'+cell(a.with_rate,a.n,a.wins)+'</span>'+
       '<span>'+cell(a.without_rate,a.n_without,a.wins_without)+'</span>'+
@@ -518,7 +518,7 @@ async function renderToBlob(){
     x.save(); x.beginPath(); x.rect(70,y+10,220,RH-12); x.clip();
     text(c.card,70,y+32,16,'#1f2430','left','600');
     x.restore();
-    text('摸到'+(a.n||0)+'行',70,y+52,12,'#9aa1ad');
+    text('摸到'+(a.n||0)+'次',70,y+52,12,'#9aa1ad');
     const col=(px,v,dvKey)=>{
       if(dvKey){
         const dv=deltaValue(c,dvKey);
@@ -529,7 +529,7 @@ async function renderToBlob(){
         text(pct(v.with_rate),px,y+30,15,'#1f2430','left','600');
         const ci=wilson(v.wins,v.n);
         if(ci) text(Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100),px,y+48,11,'#9aa1ad');
-        text((v.n||0)+' 行',px,y+(ci?64:52),11,'#9aa1ad');
+        text((v.n||0)+' 次',px,y+(ci?64:52),11,'#9aa1ad');
       }
     };
     col(300,a); col(380,{with_rate:a.without_rate,n:a.n_without,wins:a.wins_without}); col(460,a,'first');
@@ -538,7 +538,7 @@ async function renderToBlob(){
     x.strokeStyle='#eef0f2'; x.beginPath(); x.moveTo(16,y+RH); x.lineTo(W-16,y+RH); x.stroke();
   });
   const fy=TOP+rows.length*RH+28;
-  text('一种可能 · 区间=Wilson 95% · '+D.meta.generated_at.slice(0,10),24,fy,13,'#9aa1ad');
+  text('一种可能 · 区间=Wilson 90% · '+D.meta.generated_at.slice(0,10),24,fy,13,'#9aa1ad');
   text(D.meta.days+'天',W-24,fy,12,'#9aa1ad','right');
   return await new Promise(res=>cv.toBlob(res,'image/png'));
 }
@@ -601,6 +601,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
-<script src="../assets/site_usage.js?v=202612021630-a97c2c" data-page="winrate"></script>
+<script src="../assets/site_usage.js?v=202612021630-1e4363" data-page="winrate"></script>
 </body>
 </html>
