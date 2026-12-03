@@ -71,7 +71,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   #cdImg{width:96px;max-width:34%;margin:8px 0}
 }
 </style>
-<script src="../assets/site_theme.js?v=202612031441-5c8b48"></script>
+<script src="../assets/site_theme.js?v=202612031537-089ce2"></script>
 </head>
 <body>
 <div class="wrap">
@@ -123,13 +123,14 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   <div class="cdi" id="cdInsight"><b>实战点评</b><span id="cdInsightText"></span></div>
 </div>
 
-<script src="../data/card_rank_web_data.js?v=202612031441-5c8b48"></script>
-<script src="../data/top_web_art.js?v=202612031441-5c8b48"></script>
-<script src="../data/top_web_cards.js?v=202612031441-5c8b48"></script>
+<script src="../data/card_rank_web_data.js?v=202612031537-089ce2"></script>
+<script src="../data/top_web_art.js?v=202612031537-089ce2"></script>
+<script src="../data/card_rank_art.js?v=202612031537-089ce2"></script>
+<script src="../data/top_web_cards.js?v=202612031537-089ce2"></script>
 <script>
 (function(){
   const $=id=>document.getElementById(id);
-  const D=window.CARD_RANK, ART=window.TOP_ART||{}, CARDS=window.TOP_CARDS||{};
+  const D=window.CARD_RANK, ART=Object.assign({},window.TOP_ART||{},window.CARD_RANK_ART||{}), CARDS=window.TOP_CARDS||{};
   if(!D||!D.scopes){document.body.innerHTML='<div class="wrap panel">数据未加载：确认 data/card_rank_web_data.js 已生成。</div>';return}
   const SCOPES=[['total','总榜'],['main','非额外'],['extra','额外'],['side','备牌']];
   const state={scope:'total',q:'',sort:'users',page:0,per:60};
@@ -213,6 +214,6 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   scopeBtns();render();
 })();
 </script>
-<script src="../assets/site_usage.js?v=202612031441-5c8b48" data-page="card"></script>
+<script src="../assets/site_usage.js?v=202612031537-089ce2" data-page="card"></script>
 </body>
 </html>
