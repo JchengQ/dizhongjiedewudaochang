@@ -98,7 +98,7 @@ html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3
   --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
 html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
 </style>
-<script src="../assets/site_theme.js?v=202612062314-79e2b3"></script>
+<script src="../assets/site_theme.js?v=202612062314-889cd8"></script>
 </head>
 <body>
 <div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
@@ -176,8 +176,8 @@ html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
   </div>
 </div>
 
-<script src="../data/opening_web_data.js?v=202612062314-79e2b3"></script>
-<script src="../data/opening_web_art.js?v=202612062314-79e2b3"></script>
+<script src="../data/opening_web_data.js?v=202612062314-889cd8"></script>
+<script src="../data/opening_web_art.js?v=202612062314-889cd8"></script>
 <script>
 const D = window.OPENING_DATA;
 const ART = window.OPENING_ART || {};
@@ -225,9 +225,12 @@ function deltaHTML(c,seat){
   if(v==null||v===undefined||Math.abs(v)<0.00005) return '<span class="muted">—</span>';
   return '<span class="'+(v>0?'up':'down')+'">'+(v>0?'+':'')+(v*100).toFixed(1)+'%</span>';
 }
-function cell(rate,n,wins){
+// 小字写成「摸到次数/带牌次数」：两格共用同一个分母，读者能自己把摸到+没摸到加回带牌数，
+// 不会被 26 次 vs 35 次这种「看起来五五开」的分裂凭空劝退（比例只由牌表张数决定）。
+function cell(rate,n,wins,den){
   const ci=wilson(wins,n);
-  return '<b>'+pct(rate)+'</b><small>'+(ci?Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100)+' · ':'')+nz(n)+' 次</small>';
+  const frac=den?(nz(n)+'/'+den):(nz(n)+' 次');
+  return '<b>'+pct(rate)+'</b><small>'+(ci?Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100)+' · ':'')+frac+'</small>';
 }
 function thumb(name){
   const src=ART[name], first=esc(String(name||'?').slice(0,1));
@@ -377,7 +380,7 @@ function cardsOf(s){
       case 'firstDelta':return deltaValue(c,'first');
       case 'second':return c.second&&c.second.with_rate;
       case 'secondDelta':return deltaValue(c,'second');
-      case 'n':return (c.first&&c.first.n||0)+(c.second&&c.second.n||0);
+      case 'n':return (c.first&&c.first.n_deck||0)+(c.second&&c.second.n_deck||0);
       case 'name':return c.card;
       default:return c.first&&c.first.with_rate;
     }
@@ -390,8 +393,8 @@ function cardsOf(s){
     }
     const xx=(x==null?-1:x),yy=(y==null?-1:y);
     if(xx!==yy) return state.desc?yy-xx:xx-yy;
-    return ((b.first&&b.first.n||0)+(b.second&&b.second.n||0))-
-           ((a.first&&a.first.n||0)+(a.second&&a.second.n||0));
+    return ((b.first&&b.first.n_deck||0)+(b.second&&b.second.n_deck||0))-
+           ((a.first&&a.first.n_deck||0)+(a.second&&a.second.n_deck||0));
   });
   return cards;
 }
@@ -400,15 +403,15 @@ function renderTable(){
   $('cnt').textContent='显示 '+cards.length+' 张';
   $('tb').innerHTML=cards.map(c=>{
     const a=c.first||{},b=c.second||{};
-    const n=a.n+b.n;
+    const n=(a.n_deck||0)+(b.n_deck||0);
     return '<tr><td><span class="cardcell">'+thumb(c.card)+'<span>'+esc(c.card)+
       (n<8?' <span class="muted" style="font-size:11px">('+n+'次)</span>':'')+'</span></span></td>'+
-      '<td>'+cell(a.with_rate,a.n,a.wins)+'</td>'+
-      '<td>'+cell(a.without_rate,a.n_without,a.wins_without)+'</td>'+
-      '<td>'+deltaHTML(c,'first')+'</td><td>'+cell(b.with_rate,b.n,b.wins)+'</td>'+
-      '<td>'+cell(b.without_rate,b.n_without,b.wins_without)+'</td>'+
+      '<td>'+cell(a.with_rate,a.n,a.wins,a.n_deck)+'</td>'+
+      '<td>'+cell(a.without_rate,a.n_without,a.wins_without,a.n_deck)+'</td>'+
+      '<td>'+deltaHTML(c,'first')+'</td><td>'+cell(b.with_rate,b.n,b.wins,b.n_deck)+'</td>'+
+      '<td>'+cell(b.without_rate,b.n_without,b.wins_without,b.n_deck)+'</td>'+
       '<td>'+deltaHTML(c,'second')+'</td>'+
-      '<td>'+n+'</td></tr>';
+      '<td title="牌表带此卡的局数：先手 '+(a.n_deck||0)+' · 后手 '+(b.n_deck||0)+'">'+n+'</td></tr>';
   }).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">没有匹配的卡</td></tr>';
   renderMobile(cards);
 }
@@ -416,19 +419,20 @@ function renderTable(){
 function mcCard(c){
   const a=c.first||{},b=c.second||{};
   return '<div class="mc"><div class="mc-head">'+thumb(c.card)+
-    '<span class="mc-name">'+esc(c.card)+'</span><span class="mc-n">'+(a.n+b.n)+' 次</span></div>'+
+    '<span class="mc-name">'+esc(c.card)+'</span><span class="mc-n">'+
+      ((a.n_deck||0)+(b.n_deck||0))+' 次</span></div>'+
     '<div class="mc-row"><span class="mc-seat">先手</span>'+
-      '<span>'+cell(a.with_rate,a.n,a.wins)+'</span>'+
-      '<span>'+cell(a.without_rate,a.n_without,a.wins_without)+'</span>'+
+      '<span>'+cell(a.with_rate,a.n,a.wins,a.n_deck)+'</span>'+
+      '<span>'+cell(a.without_rate,a.n_without,a.wins_without,a.n_deck)+'</span>'+
       '<span class="mc-d">'+deltaHTML(c,'first')+'</span></div>'+
     '<div class="mc-row"><span class="mc-seat">后手</span>'+
-      '<span>'+cell(b.with_rate,b.n,b.wins)+'</span>'+
-      '<span>'+cell(b.without_rate,b.n_without,b.wins_without)+'</span>'+
+      '<span>'+cell(b.with_rate,b.n,b.wins,b.n_deck)+'</span>'+
+      '<span>'+cell(b.without_rate,b.n_without,b.wins_without,b.n_deck)+'</span>'+
       '<span class="mc-d">'+deltaHTML(c,'second')+'</span></div></div>';
 }
 function renderMobile(cards){
   $('mc').innerHTML=cards.length
-    ? '<div class="mc-legend">摸到 · 带牌没摸到 · Δ</div>'+cards.map(mcCard).join('')
+    ? '<div class="mc-legend">摸到 · 带牌没摸到 · Δ（小字 = 次数/带牌局数）</div>'+cards.map(mcCard).join('')
     : '<div class="muted" style="padding:20px;text-align:center">没有匹配的卡</div>';
 }
 function findCard(key,name){
@@ -465,7 +469,8 @@ function renderOverview(){
       const gs=['own','opp'].map(g=>Object.values(p.groups[g]||{}).filter(v=>eligibleCount(v)>0).length);
       return '<tr><td>'+esc(p.label)+'</td>'+sc.map(x=>'<td>'+x+'</td>').join('')+
         '<td>'+gs[0]+' / '+gs[1]+' 组</td></tr>';
-    }).join('')+'</table>';
+    }).join('')+'</table>'+
+    '<p class="muted" style="margin:8px 0 0">摸到/没摸到的比例由牌表张数决定：40 张牌带 3 张，起手 5 张摸到率约 34%。</p>';
 }
 function renderAll(){renderSegs();renderGroups();renderMeta();renderCompare();renderTable();renderOverview()}
 
@@ -518,23 +523,22 @@ async function renderToBlob(){
     x.save(); x.beginPath(); x.rect(70,y+10,220,RH-12); x.clip();
     text(c.card,70,y+32,16,'#1f2430','left','600');
     x.restore();
-    text('摸到'+(a.n||0)+'次',70,y+52,12,'#9aa1ad');
+    text('摸到'+(a.n||0)+'/'+(a.n_deck||0),70,y+52,12,'#9aa1ad');
     const col=(px,v,dvKey)=>{
       if(dvKey){
         const dv=deltaValue(c,dvKey);
         text(dv==null?'—':(dv>0?'+':'')+(dv*100).toFixed(1)+'%',px,y+30,15,
              dv==null?'#9aa1ad':(dv>0?'#c62828':dv<0?'#1b7f4b':'#9aa1ad'),'left','600');
-        text((v.n||0)+'/'+(v.n_without||0),px,y+52,12,'#9aa1ad');
       }else{
         text(pct(v.with_rate),px,y+30,15,'#1f2430','left','600');
         const ci=wilson(v.wins,v.n);
         if(ci) text(Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100),px,y+48,11,'#9aa1ad');
-        text((v.n||0)+' 次',px,y+(ci?64:52),11,'#9aa1ad');
+        text((v.n||0)+'/'+(v.n_deck||0),px,y+(ci?64:52),11,'#9aa1ad');
       }
     };
-    col(300,a); col(380,{with_rate:a.without_rate,n:a.n_without,wins:a.wins_without}); col(460,a,'first');
-    col(560,b); col(640,{with_rate:b.without_rate,n:b.n_without,wins:b.wins_without}); col(720,b,'second');
-    text((a.n||0)+(b.n||0),840,y+38,15,'#1f2430','left','600');
+    col(300,a); col(380,{with_rate:a.without_rate,n:a.n_without,wins:a.wins_without,n_deck:a.n_deck}); col(460,a,'first');
+    col(560,b); col(640,{with_rate:b.without_rate,n:b.n_without,wins:b.wins_without,n_deck:b.n_deck}); col(720,b,'second');
+    text((a.n_deck||0)+(b.n_deck||0),840,y+38,15,'#1f2430','left','600');
     x.strokeStyle='#eef0f2'; x.beginPath(); x.moveTo(16,y+RH); x.lineTo(W-16,y+RH); x.stroke();
   });
   const fy=TOP+rows.length*RH+28;
@@ -601,6 +605,6 @@ $('resetTh').addEventListener('click',()=>{
 });
 renderAll();
 </script>
-<script src="../assets/site_usage.js?v=202612062314-79e2b3" data-page="winrate"></script>
+<script src="../assets/site_usage.js?v=202612062314-889cd8" data-page="winrate"></script>
 </body>
 </html>
