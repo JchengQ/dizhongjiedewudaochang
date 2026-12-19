@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>线上环境</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--track:#e9ecf1;--up:#d64545;--down:#2e9e6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1000px;margin:0 auto;padding:22px 20px 60px}
+a.back{color:var(--accent);text-decoration:none;font-size:13px}
+.head{margin:12px 0 18px}
+h1{font-size:22px;margin:0 0 4px}
+.sub,.muted{color:var(--mute);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+/* 卡组彩图：QQ「卡组彩图」同款，白底图不放进夜间配色，单独衬白底 */
+.pie{background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;text-align:center;overflow:hidden}
+.piefig{width:100%;max-width:1100px;margin:0 auto}
+.piefig>img.pieimg{display:block;width:100%;border-radius:6px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.stat{flex:1 1 140px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-size:20px;font-variant-numeric:tabular-nums;color:var(--ink)}
+.stat span{font-size:12px;color:var(--mute)}
+h2{font-size:16px;margin:22px 0 8px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input#q{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px}
+button.mini{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:13px}
+button.mini.on{background:var(--accent);border-color:var(--accent);color:#fff}
+select{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+thead th{position:sticky;top:0;background:var(--thead);color:var(--mute);font-size:12px;font-weight:600;
+  text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:2}
+thead th.sortable{cursor:pointer}
+thead th.sortable:hover{color:var(--accent)}
+tbody td{padding:6px 10px;border-bottom:1px solid var(--line);font-size:13px;vertical-align:middle}
+tbody tr:hover{background:var(--hover)}
+.rank{color:var(--mute);font-variant-numeric:tabular-nums;min-width:32px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.wr{font-variant-numeric:tabular-nums}
+.wr.hi{color:var(--up)}.wr.lo{color:var(--down)}
+.bar{position:relative;height:5px;background:var(--track);border-radius:3px;overflow:hidden;min-width:46px;margin-top:3px}
+.bar i{display:block;height:100%;background:var(--accent)}
+.tblwrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:72vh}
+.foot{margin-top:12px;color:var(--mute);font-size:12px;display:flex;gap:14px;flex-wrap:wrap}
+.pages{display:flex;gap:4px;flex-wrap:wrap}
+.pages button{min-width:30px;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:4px 7px;cursor:pointer;font-size:12.5px}
+.pages button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
+  --ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--track:#2b323d;--up:#ef6b6b;--down:#4cc593}
+@media (max-width:700px){
+  .wrap{padding:14px 10px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:19px}
+  .pie{padding:5px}
+  tbody td,thead th{padding:5px 6px;font-size:12px}
+  .tblwrap{max-height:64vh}
+}
+</style>
+<script src="../assets/site_theme.js?v=202612200211-f7a5ff"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 目录</a>
+  <div class="head">
+    <h1>线上环境</h1>
+    <div class="sub" id="meta">载入中…</div>
+  </div>
+
+  <div class="pie" id="pieBox">
+    <div class="piefig" id="pieFig">
+      <img class="pieimg" src="../data/meta_pie.webp?v=202612200211-f7a5ff" alt="天梯前100 大类分布">
+    </div>
+  </div>
+
+  <div class="stats" id="stats"></div>
+
+  <h2>近 14 天卡组实战</h2>
+  <div class="panel">
+    <div class="row">
+      <input id="q" type="search" placeholder="搜卡组">
+      <select id="sortSel">
+        <option value="n">实战局数</option>
+        <option value="rate">胜率</option>
+        <option value="held">前百持有</option>
+      </select>
+      <div class="pages" id="pagesTop"></div><span class="muted" id="pageText"></span>
+    </div>
+  </div>
+
+  <div class="tblwrap"><table id="tbl">
+    <thead id="thead"></thead><tbody id="body"></tbody>
+  </table></div>
+
+  <div class="row" style="justify-content:center;margin-top:12px">
+    <button class="mini" id="prev">上一页</button><span class="muted" id="pageText2"></span>
+    <button class="mini" id="next">下一页</button>
+  </div>
+  <div class="foot">
+    <span id="scopeNote"></span>
+  </div>
+</div>
+<script src="../data/online_meta_web_data.js?v=202612200211-f7a5ff"></script>
+<script>
+(function(){
+  const $=id=>document.getElementById(id);
+  const D=window.META_DATA;
+  if(!D||!D.decks){document.body.innerHTML='<div class="wrap panel">数据未加载：确认 data/online_meta_web_data.js 已生成。</div>';return}
+  const state={q:'',sort:'n',page:0,per:40};
+  const pct=n=>(n==null?'—':Number(n).toFixed(1)+'%');
+  const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const wrCls=r=>r>=60?'hi':(r>0&&r<40?'lo':'');
+
+  function rows(){
+    let a=D.decks.slice();
+    const q=state.q.trim().toLowerCase();
+    if(q)a=a.filter(x=>x.name.toLowerCase().includes(q));
+    const k=state.sort;
+    a.sort((x,y)=>(y[k]-x[k])||x.name.localeCompare(y.name,'zh'));
+    return a;
+  }
+  function render(){
+    $('thead').innerHTML='<tr><th style="width:40px">#</th><th>卡组</th>'
+      +'<th class="sortable" data-k="n">实战</th>'
+      +'<th class="sortable" data-k="rate">胜率</th><th>先 / 后</th>'
+      +'<th class="sortable" data-k="held">前百持有</th></tr>';
+    document.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{
+      state.sort=th.dataset.k;$('sortSel').value=th.dataset.k;state.page=0;render();
+    });
+    const a=rows();
+    if(state.page>=Math.ceil(a.length/state.per))state.page=0;
+    const total=Math.max(1,Math.ceil(a.length/state.per));
+    let h='';const lo=Math.max(0,Math.min(state.page-2,total-5)),hi=Math.min(total,lo+5);
+    for(let i=lo;i<hi;i++)h+=`<button class="${i===state.page?'on':''}" data-p="${i}">${i+1}</button>`;
+    $('pagesTop').innerHTML=h;
+    $('pagesTop').querySelectorAll('button').forEach(b=>b.onclick=()=>{state.page=+b.dataset.p;render();window.scrollTo(0,0)});
+    $('pageText').textContent=`${state.page+1}/${total} 页`;
+    $('pageText2').textContent=`${state.page+1}/${total}`;
+    const page=a.slice(state.page*state.per,(state.page+1)*state.per);
+    const start=state.page*state.per;
+    $('body').innerHTML=page.map((r,i)=>{
+      const rate=Math.min(100,r.held_rate||0);
+      return `<tr><td class="rank">${start+i+1}</td>`
+        +`<td><b>${esc(r.name)}</b></td>`
+        +`<td class="num">${r.n}</td>`
+        +`<td class="wr ${wrCls(r.rate)}">${pct(r.rate)}</td>`
+        +`<td class="num"><span class="${wrCls(r.first_rate)}">${pct(r.first_rate)}</span> / <span class="${wrCls(r.second_rate)}">${pct(r.second_rate)}</span></td>`
+        +`<td class="num">${r.held} <span class="muted">(${pct(r.held_rate)})</span>`
+        +`<div class="bar"><i style="width:${rate}%"></i></div></td></tr>`;
+    }).join('')||'<tr><td colspan="6" class="muted">没有匹配的卡组</td></tr>';
+  }
+  $('q').oninput=e=>{state.q=e.target.value;state.page=0;render()};
+  $('sortSel').onchange=e=>{state.sort=e.target.value;state.page=0;render()};
+  $('prev').onclick=()=>{if(state.page>0){state.page--;render()}};
+  $('next').onclick=()=>{state.page++;render()};
+
+  $('meta').textContent=`近 ${D.days} 天 · ${D.n_duel} 小局 · 更新于 ${String(D.generated||'').slice(0,16)}`;
+  $('scopeNote').textContent=`高分段 ${D.high_score}+ 仅 ${D.n_high_duel} 局，仅供参考`;
+  const o=D.overall&&D.overall.all||{};
+  $('stats').innerHTML=[
+    ['前百玩家', '100'],
+    ['实战小局', D.n_duel],
+    ['整体先攻胜率', pct(o.first_rate)],
+    ['整体后攻胜率', pct(o.second_rate)],
+  ].map(([label,val])=>`<div class="stat"><b>${val}</b><span>${label}</span></div>`).join('');
+  render();
+})();
+</script>
+<script src="../assets/site_usage.js?v=202612200211-f7a5ff" data-page="meta"></script>
+</body>
+</html>

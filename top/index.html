@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>前排卡组</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3;--chip:#eef2ff;--chipink:#3b4a7a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:21px;margin:0 0 4px}
+.sub,.muted{color:var(--mute);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:12px 0}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+input#q{flex:1 1 200px;min-width:0;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 10px;font-size:13px}
+button.mini{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:5px 10px;cursor:pointer;font-size:13px}
+button.mini:disabled{opacity:.45;cursor:default}
+.pages{display:flex;gap:4px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
+.pages button{min-width:30px;border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:7px;padding:4px 7px;cursor:pointer;font-size:12.5px}
+.pages button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.p{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.p:hover{border-color:var(--accent)}
+.head{display:flex;align-items:center;gap:12px;padding:10px 14px;cursor:pointer}
+.rank{font-weight:700;color:var(--mute);font-size:13px;min-width:30px}
+.who{min-width:0;flex:1 1 180px}
+.who b{font-size:15px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck{font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.deck .cat{color:var(--ink);font-weight:600}
+.deck .none{color:var(--mute)}
+.dw{font-size:11px;color:var(--mute);margin-top:1px}
+select#catSel{border:1px solid var(--line);background:var(--ctrl);color:var(--ink);border-radius:8px;padding:7px 8px;font-size:13px;max-width:48vw}
+.nums{display:flex;gap:12px;font-size:12.5px;color:var(--mute);flex:0 0 auto}
+.nums b{color:var(--ink);font-weight:600}
+.nums .win b{color:var(--up)}
+.tac{background:var(--chip);color:var(--chipink);border-radius:999px;padding:2px 9px;font-size:12px;white-space:nowrap}
+.caret{color:var(--mute);font-size:12px;transition:transform .15s}
+.p.open .caret{transform:rotate(180deg)}
+.body{border-top:1px solid var(--line);padding:10px 14px 14px;display:none}
+.p.open .body{display:block}
+.gt{font-size:12px;color:var(--mute);margin:8px 0 6px}
+.gt b{color:var(--ink);font-size:12.5px}
+/* 10 张一行；一张卡放几张就重复画几张图（不再用 ×N 角标） */
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:900px}
+.t{position:relative;background:var(--thumb);border-radius:6px;overflow:hidden;text-align:center;cursor:pointer}
+.t:hover{outline:2px solid var(--accent);outline-offset:-2px}
+.t img{display:block;width:100%;height:auto;aspect-ratio:64/92;object-fit:cover}
+.t .ph{aspect-ratio:64/92;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.tn{font-size:10.5px;line-height:1.2;padding:2px 2px 3px;color:var(--ink);word-break:break-all}
+.tools{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ydke{display:none;gap:6px;margin-top:8px;align-items:center}
+.ydke.on{display:flex}
+.ydke input{flex:1 1 auto;min-width:0;font:12px/1.4 ui-monospace,Consolas,monospace;padding:6px 8px;
+  border:1px solid var(--line);border-radius:7px;background:var(--ctrl);color:var(--ink)}
+.foot{margin-top:14px;display:flex;gap:14px;flex-wrap:wrap;color:var(--mute);font-size:12px}
+/* 点卡片：一侧看卡片信息（桌面右侧抽屉 / 手机底部抽屉），数据全在本地 */
+#cdMask{position:fixed;inset:0;background:rgba(15,18,22,.32);opacity:0;pointer-events:none;
+  transition:opacity .16s;z-index:49}
+#cdMask.on{opacity:1;pointer-events:auto}
+#cd{position:fixed;right:0;top:0;height:100%;width:330px;max-width:90vw;background:var(--card);
+  border-left:1px solid var(--line);box-shadow:-10px 0 26px rgba(0,0,0,.14);z-index:50;
+  transform:translateX(103%);transition:transform .18s;display:flex;flex-direction:column;
+  padding:14px 16px;overflow:auto}
+#cd.on{transform:none}
+.cdh{display:flex;align-items:flex-start;gap:10px;justify-content:space-between}
+.cdh b{font-size:15px;line-height:1.35}
+#cdImg{width:132px;max-width:46%;border-radius:6px;margin:12px 0 10px;align-self:center}
+.cdt{font-size:12px;color:var(--mute);white-space:pre-line;margin-bottom:8px}
+.cdd{font-size:13px;line-height:1.7;white-space:pre-line}
+@media (max-width:700px){
+  #cd{left:0;right:0;top:auto;bottom:0;width:auto;height:58vh;max-width:none;border-left:0;
+    border-top:1px solid var(--line);border-radius:14px 14px 0 0;transform:translateY(103%);
+    padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  #cd.on{transform:none}
+  #cdImg{width:96px;max-width:34%;margin:8px 0}
+  .cdh{position:sticky;top:0;background:var(--card);padding-bottom:6px;z-index:1}
+  #cdX{padding:4px 9px}
+}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;
+  --up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#222834;--chip:#232c3d;--chipink:#a9bcff}
+html[data-theme="dark"] .t{background:var(--thumb)}
+@media (max-width:700px){
+  .wrap{padding:14px 10px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:18px}
+  .head{gap:8px;padding:9px 10px;align-items:flex-start;flex-wrap:wrap}
+  .nums{order:3;flex-basis:100%;gap:10px;font-size:12px}
+  .tac{order:2}
+  .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+}
+</style>
+<script src="../assets/site_theme.js?v=202612200211-f7a5ff"></script>
+</head>
+<body>
+<div class="wrap">
+  <div style="margin-bottom:10px"><a href="../" style="color:var(--accent);text-decoration:none;font-size:13px">← 目录</a></div>
+  <div><h1>前排卡组</h1><div class="sub" id="meta">载入中…</div></div>
+
+  <div class="panel">
+    <div class="row">
+      <input id="q" type="search" placeholder="搜玩家 / 分类名">
+      <select id="catSel" title="卡组分类"></select>
+      <span class="muted" id="hint"></span>
+    </div>
+    <div class="row" style="justify-content:space-between;margin-top:8px">
+      <div class="pages" id="pagesTop"></div>
+      <span class="muted" id="pageText"></span>
+    </div>
+  </div>
+
+  <div id="list"></div>
+
+  <div class="row" style="justify-content:center;margin-top:12px">
+    <button class="mini" id="prev">上一页</button>
+    <span class="muted" id="pageText2"></span>
+    <button class="mini" id="next">下一页</button>
+  </div>
+
+  <div class="foot">
+    <span id="usage" data-usage="both" hidden></span>
+  </div>
+</div>
+
+<div id="cdMask"></div>
+<aside id="cd" aria-hidden="true">
+  <div class="cdh"><b id="cdName"></b><button class="mini" id="cdX">关闭</button></div>
+  <img id="cdImg" alt="">
+  <div class="cdt" id="cdType"></div>
+  <div class="cdd" id="cdDesc"></div>
+</aside>
+
+<script src="../data/top_web_data.js?v=202612200211-f7a5ff"></script>
+<script src="../data/top_web_cards.js?v=202612200211-f7a5ff"></script>
+<!-- 卡图包 gzip 后 ~1.3MB（是数据本身的 10 倍），defer 不挡首屏：表格用文字格先画出来，
+     加载完再原地换成卡图。同步加载时网络差的线路会白屏几分钟（12-13 用户反馈）。 -->
+<script defer src="../data/top_web_art.js?v=202612200211-f7a5ff" onload="window.__topArt&&window.__topArt()"></script>
+<script src="../assets/site_usage.js?v=202612200211-f7a5ff" data-page="top"></script>
+<script>
+const D = window.TOP_DATA || {meta:{},players:[],names:{},tactics:{}};
+const ART = window.TOP_ART || {};
+const ART_BASE = '../data/', ART_V = '?v=cb08952f';   // web_build 打包时替换成相对前缀 + 版本号
+// 卡图分片（12-13）：引导包 onload 后再并行拉各片，片到即补图。整包 2MB 在弱网会
+// 整包解析失败导致一张图都不出；分片后每片独立，单片坏只丢一片，图也是到一片画一片。
+function loadParts(base, n, cb){
+  for(let i = 0; i < n; i++){
+    const s = document.createElement('script');
+    s.src = ART_BASE + base + '_' + i + '.js' + ART_V;
+    s.async = true; s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
+  }
+}
+window.__topArt = function(){
+  window.__topArtPart();
+  if(window.__topArtParts) return;
+  window.__topArtParts = 1;
+  loadParts('top_web_art', window.TOP_ART_N | 0, window.__topArtPart);
+};
+// 一片到：并进同一个 ART，再把已画出的文字格替换成图
+window.__topArtPart = function(){
+  const A = window.TOP_ART || {};
+  Object.keys(A).forEach(k => { ART[k] = A[k]; });
+  document.querySelectorAll('.t[data-cid]').forEach(el => {
+    const cid = +el.dataset.cid, art = ART[cid];
+    if(!art) return;
+    const ph = el.querySelector('.ph');
+    if(!ph) return;
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.alt = el.title || '';
+    img.src = art;
+    ph.replaceWith(img);
+  });
+};
+const CARDS = window.TOP_CARDS || {};
+const P = D.players || [], NAMES = D.names || {};
+const PER = 10;
+let page = 1, key = '', cat = '';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function rel(ts){
+  if(!ts) return '';
+  const t = new Date(String(ts).replace(' ', 'T'));
+  if(isNaN(t.getTime())) return '';
+  const d = Math.floor((Date.now() - t.getTime()) / 86400000);
+  if(d <= 0) return '今天 ' + String(ts).slice(11, 16);
+  if(d === 1) return '昨天 ' + String(ts).slice(11, 16);
+  if(d < 30) return d + ' 天前';
+  return String(ts).slice(0, 10);
+}
+
+function filtered(){
+  const k = key.toLowerCase();
+  return P.filter(p => {
+    if(cat === '__none'){ if(p.cat) return false; }
+    else if(cat && (p.cat || '') !== cat) return false;
+    if(!k) return true;
+    return (p.name||'').toLowerCase().includes(k) ||
+      (p.cat||'').toLowerCase().includes(k);
+  });
+}
+
+function tile(cid){
+  const name = NAMES[cid] || ('#' + cid);
+  const art = ART[cid];
+  const img = art
+    ? '<img loading="lazy" src="' + art + '" alt="' + esc(name) + '">'
+    : '<div class="ph">' + esc(name.slice(0,1)) + '</div>';
+  return '<div class="t" data-cid="' + cid + '" title="' + esc(name) + '">' + img +
+    '<div class="tn">' + esc(name) + '</div></div>';
+}
+
+// ── 点卡片：一侧看卡片信息（种类/属性/效果），数据来自本地 cards.json 的 text 段 ──
+function openCard(cid){
+  const info = CARDS[cid] || {};
+  const name = NAMES[cid] || ('#' + cid);
+  $('cdName').textContent = name;
+  const img = $('cdImg');
+  if(ART[cid]){ img.src = ART[cid]; img.hidden = false; }
+  else { img.removeAttribute('src'); img.hidden = true; }
+  $('cdType').textContent = String(info.t || '').replace(/\r/g, '');
+  $('cdDesc').textContent = String(info.d || '').replace(/\r/g, '') ||
+    (info.t ? '' : '没有这张卡的文本');
+  $('cd').classList.add('on');
+  $('cd').setAttribute('aria-hidden', 'false');
+  $('cdMask').classList.add('on');
+}
+function closeCard(){
+  $('cd').classList.remove('on');
+  $('cd').setAttribute('aria-hidden', 'true');
+  $('cdMask').classList.remove('on');
+}
+$('cdX').addEventListener('click', closeCard);
+$('cdMask').addEventListener('click', closeCard);
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeCard(); });
+
+// 张数 = 画几张图：一副主卡 40 张就老老实实排 40 张卡图（10 张一行）
+function expand(arr){
+  const ids = [];
+  (arr || []).forEach(x => { for(let i = 0; i < (x[1] || 0); i++) ids.push(x[0]); });
+  return ids;
+}
+
+function group(title, arr){
+  if(!arr || !arr.length) return '';
+  const ids = expand(arr);
+  return '<div class="gt">' + title + ' <b>' + ids.length + '</b></div><div class="tiles">' +
+    ids.map(tile).join('') + '</div>';
+}
+
+// ── 导出：YDK 文本 / ydke 卡组码（卡号 = YGOPro passcode，小端 uint32 + 标准 base64）──
+function ydkText(p){
+  return '#created by dzjxbl.de5.net\n#main\n' + expand(p.main).join('\n') +
+    '\n#extra\n' + expand(p.extra).join('\n') +
+    '\n!side\n' + expand(p.side).join('\n') + '\n';
+}
+
+function b64ids(ids){
+  const dv = new DataView(new ArrayBuffer(ids.length * 4));
+  ids.forEach((id, i) => dv.setUint32(i * 4, id, true));
+  const u8 = new Uint8Array(dv.buffer);
+  let s = '';
+  for(let i = 0; i < u8.length; i++) s += String.fromCharCode(u8[i]);
+  return btoa(s);
+}
+
+function ydkeOf(p){
+  return 'ydke://' + b64ids(expand(p.main)) + '!' + b64ids(expand(p.extra)) + '!' +
+    b64ids(expand(p.side)) + '!';
+}
+
+function saveText(text, name){
+  const url = URL.createObjectURL(new Blob([text], {type: 'text/plain;charset=utf-8'}));
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
+}
+
+function deckText(p){
+  const part = (title, arr) => arr && arr.length
+    ? '\n[' + title + ']\n' + arr.map(([cid, n]) => (NAMES[cid] || ('#' + cid)) + ' x' + n).join('\n')
+    : '';
+  return p.name + ' · ' + (p.cat || '未识别') + '\n' + (p.score ?? '') + ' 分 · 本月 ' + (p.games ?? '—') +
+    ' 场 · 胜率 ' + (p.win ?? '—') + '%' + part('主卡', p.main) + part('额外', p.extra) + part('副卡', p.side);
+}
+
+function copy(text){
+  if(navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  ta.remove();
+  return Promise.resolve();
+}
+
+function rowHtml(p){
+  const tac = p.tactic ? '<span class="tac">' + esc(p.tactic) + '</span>' : '';
+  const win = p.win == null ? '—' : (p.win.toFixed(1) + '%');
+  const hasD = !!(p.main && p.main.length);
+  return '<div class="p" data-rank="' + esc(p.rank) + '">' +
+    '<div class="head">' +
+      '<span class="rank">#' + esc(p.rank) + '</span>' +
+      '<div class="who"><b>' + esc(p.name) + '</b><div class="deck">' +
+        (p.cat ? '<span class="cat">' + esc(p.cat) + '</span>'
+               : '<span class="none">未识别</span>') +
+        '</div>' +
+        (p.deck_at ? '<div class="dw">牌表 ' + esc(rel(p.deck_at)) + '</div>' : '') +
+      '</div>' +
+      '<div class="nums"><span>分数 <b>' + (p.score ?? '—') + '</b></span>' +
+        '<span>本月 <b>' + (p.games ?? '—') + '</b> 场</span>' +
+        '<span class="win">胜率 <b>' + win + '</b></span></div>' +
+      tac + '<span class="caret">▾</span>' +
+    '</div>' +
+    '<div class="body">' +
+      (hasD
+        ? group('主卡', p.main) + group('额外', p.extra) + group('副卡', p.side)
+        : '<div class="muted">无牌表</div>') +
+      '<div class="tools">' +
+        (hasD ? '<button class="mini" data-act="text">复制牌表</button>' : '') +
+        (p.link ? '<button class="mini" data-act="link">复制牌表链接</button>' : '') +
+        (hasD ? '<button class="mini" data-act="ydk">下载 .ydk</button>' +
+                '<button class="mini" data-act="ydke">卡组码</button>' : '') +
+      '</div>' +
+      (hasD
+        ? '<div class="ydke"><input readonly value="' + esc(ydkeOf(p)) + '">' +
+          '<button class="mini" data-act="ydkecopy">复制</button></div>'
+        : '') +
+    '</div>' +
+  '</div>';
+}
+
+function flash(btn, text){
+  const t = btn.textContent;
+  btn.textContent = text;
+  setTimeout(() => { btn.textContent = t; }, 1200);
+}
+
+function mountBody(el, p){
+  const t = el.querySelector('[data-act="text"]');
+  if(t) t.addEventListener('click', ev => { ev.stopPropagation(); copy(deckText(p)); flash(t, '已复制'); });
+  const lb = el.querySelector('[data-act="link"]');
+  if(lb) lb.addEventListener('click', ev => { ev.stopPropagation(); copy(p.link); flash(lb, '已复制'); });
+  const yk = el.querySelector('[data-act="ydk"]');
+  if(yk) yk.addEventListener('click', ev => {
+    ev.stopPropagation();
+    const who = String(p.rank) + '-' + String(p.name || 'deck').replace(/[\\/:*?"<>|\s]+/g, '_');
+    saveText(ydkText(p), who + '.ydk');
+    flash(yk, '已下载');
+  });
+  const code = el.querySelector('[data-act="ydke"]');
+  const box = el.querySelector('.ydke');
+  if(code && box){
+    code.addEventListener('click', ev => {
+      ev.stopPropagation();
+      box.classList.toggle('on');
+      if(box.classList.contains('on')){
+        const i = box.querySelector('input');
+        i.focus(); i.select();
+      }
+    });
+    const cp = box.querySelector('[data-act="ydkecopy"]');
+    cp.addEventListener('click', ev => {
+      ev.stopPropagation();
+      copy(box.querySelector('input').value);
+      flash(cp, '已复制');
+    });
+  }
+}
+
+function render(){
+  const rows = filtered();
+  const pages = Math.max(1, Math.ceil(rows.length / PER));
+  if(page > pages) page = pages;
+  const slice = rows.slice((page - 1) * PER, page * PER);
+  $('list').innerHTML = slice.map(rowHtml).join('') ||
+    '<div class="panel muted">没有匹配的玩家。</div>';
+  // 展开/收起：点标题行切换，牌表在第一次展开时才注入（100 副牌一次性画会卡）
+  $('list').querySelectorAll('.p').forEach((el, i) => {
+    const p = slice[i];
+    let done = false;
+    el.querySelector('.head').addEventListener('click', () => {
+      if(!done){ mountBody(el, p); done = true; }
+      el.classList.toggle('open');
+    });
+  });
+  const nums = [];
+  for(let i = 1; i <= pages; i++) nums.push(i);
+  $('pagesTop').innerHTML = nums.map(i =>
+    '<button data-page="' + i + '"' + (i === page ? ' class="on"' : '') + '>' + i + '</button>').join('');
+  $('pagesTop').querySelectorAll('button').forEach(b =>
+    b.addEventListener('click', () => { page = +b.dataset.page; render(); window.scrollTo({top:0,behavior:'smooth'}); }));
+  const txt = page + ' / ' + pages + ' 页 · ' + rows.length + ' 人';
+  $('pageText').textContent = txt;
+  $('pageText2').textContent = '第 ' + page + ' / ' + pages + ' 页';
+  $('prev').disabled = page <= 1;
+  $('next').disabled = page >= pages;
+  $('hint').textContent = key ? ('搜到 ' + rows.length + ' 人') : '';
+  // 深链：#r3 或 ?rank=3 直接展开该名次（分享某人的牌表用）；目标不在本页就先翻过去
+  const m = /#r(\d+)/.exec(location.hash) || /[?&]rank=(\d+)/.exec(location.search);
+  if(m){
+    const want = +(m[1] || 0);
+    const at = rows.findIndex(x => x.rank === want);
+    if(at >= 0 && Math.floor(at / PER) + 1 !== page){
+      page = Math.floor(at / PER) + 1;
+      render();
+      return;
+    }
+    const idx = slice.findIndex(x => x.rank === want);
+    if(idx >= 0){
+      const el = $('list').querySelectorAll('.p')[idx];
+      el.querySelector('.head').click();
+      setTimeout(() => {
+        const y = el.getBoundingClientRect().top + window.scrollY - 90;
+        window.scrollTo(0, Math.max(0, y));
+      }, 60);
+    }
+  }
+}
+
+// 卡图点击（事件委托：牌表是展开时才注入的，不能逐个绑）
+$('list').addEventListener('click', e => {
+  const t = e.target.closest('.t');
+  if(!t) return;
+  e.stopPropagation();
+  openCard(+t.dataset.cid);
+});
+
+function catOptions(){
+  const list = (D.cats || []).map(c => ({v: c.cat, t: (c.cat || '未识别') + '（' + c.n + '）'})).filter(c => c.v);
+  const unknown = (D.cats || []).find(c => !c.cat);
+  let h = '<option value="">全部分类</option>' +
+    list.map(c => '<option value="' + esc(c.v) + '">' + esc(c.t) + '</option>').join('');
+  if(unknown) h += '<option value="__none">未识别（' + unknown.n + '）</option>';
+  $('catSel').innerHTML = h;
+}
+catOptions();
+$('catSel').addEventListener('change', e => {
+  cat = e.target.value === '__none' ? '__none' : e.target.value;
+  page = 1; render();
+});
+$('q').addEventListener('input', e => { key = e.target.value.trim(); page = 1; render(); });
+$('prev').addEventListener('click', () => { if(page > 1){ page--; render(); window.scrollTo({top:0,behavior:'smooth'}); } });
+$('next').addEventListener('click', () => { page++; render(); window.scrollTo({top:0,behavior:'smooth'}); });
+
+const m = D.meta || {};
+$('meta').textContent = 'MC 官方榜单 · ' + (m.auto_at || '每小时') + '更新 · '
+  + String(m.generated_at || '—').slice(0, 16);
+render();
+</script>
+</body>
+</html>
