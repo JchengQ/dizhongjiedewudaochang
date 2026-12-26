@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6f7f9">
+<title>起手单卡胜率查询</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--up:#c62828;--down:#1b7f4b;
+  --ctrl:#fff;--thead:#f9fafb;--hover:#f3f7ff;--thumb:#eef0f3}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+.wrap{max-width:1380px;margin:0 auto;padding:22px 20px 60px}
+h1{font-size:21px;margin:0 0 4px}
+.sub,.muted{color:var(--mute);font-size:12px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:9px}
+.row:last-child{margin-bottom:0}
+.row>label,.row label{color:var(--mute);font-size:12px;min-width:34px;white-space:nowrap}
+.grp{display:inline-flex;align-items:center;gap:9px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;
+  user-select:none;-webkit-user-select:none;flex-wrap:wrap}
+.seg button{border:0;background:var(--ctrl);color:var(--ink);padding:8px 14px;cursor:pointer;
+  font-size:13px;min-height:36px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--accent);color:#fff}
+.seg button:disabled{opacity:.45;cursor:not-allowed}
+select,input{border:1px solid var(--line);border-radius:7px;padding:6px 9px;background:var(--ctrl);color:var(--ink);font-size:13px}
+/* min-width 只给找卡框：写在 input 上会把 width:60px 的门槛框也撑到 220px */
+#q{min-width:220px}
+button.mini{border:1px solid var(--line);background:var(--ctrl);border-radius:7px;padding:5px 10px;cursor:pointer}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px}
+.meta b{font-weight:600}
+.cnt{margin-left:auto;color:var(--mute);font-size:12px}
+table{width:100%;border-collapse:collapse;background:var(--card)}
+th,td{padding:7px 9px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{font-size:12px;color:var(--mute);font-weight:600;position:sticky;top:0;background:var(--thead);z-index:1}
+th:first-child,td:first-child{text-align:left}
+tbody tr:hover{background:var(--hover)}
+td b{font-weight:600}
+td small{display:block;color:var(--mute);font-size:11px;font-weight:400}
+.up{color:var(--up)}.down{color:var(--down)}
+.cardcell{display:flex;align-items:center;gap:9px}
+.thumb{position:relative;width:32px;height:46px;flex:none;border-radius:3px;overflow:hidden;background:var(--thumb)}
+.thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:2}
+.thumb .ph{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#9aa1ad;font-size:15px}
+.tablewrap{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:auto;max-height:70vh}
+.compare{margin-top:12px}
+.compare h2{font-size:14px;margin:0 0 8px}
+details{color:var(--mute);font-size:12px}
+details summary{cursor:pointer;color:var(--accent)}
+details p{margin:8px 0 0}
+.ov{font-size:12px;margin-top:8px}
+.ov td,.ov th{padding:4px 8px;text-align:left}
+
+/* 窄屏（平板/小窗）时表格仍可用，但横滚时把卡名列吸住 */
+@media (max-width:1100px){
+  #tblMain tr>*:first-child{position:sticky;left:0;background:var(--card);z-index:2}
+  #tblMain thead th:first-child{background:var(--thead);z-index:3}
+}
+
+/* ── 手机：主表 8 列横滚不友好，改为卡片列表（同一份数据、同一套 cell/delta）── */
+#mc{display:none}
+@media (max-width:760px){
+  html{-webkit-text-size-adjust:100%}
+  body{font-size:14px}
+  .wrap{padding:12px 10px calc(24px + env(safe-area-inset-bottom))}
+  h1{font-size:17px;margin-bottom:10px}
+  .panel{padding:10px 11px;border-radius:8px;margin-bottom:9px}
+  .row{gap:8px;margin-bottom:8px}
+  .row>label{min-width:0}
+  /* 16px 是 iOS 不自动放大的下限；同时把控件撑到 ~36px 可点 */
+  select,input{font-size:16px;padding:7px 8px}
+  .seg button{padding:9px 11px;font-size:12.5px;min-height:40px}
+  button.mini{padding:8px 11px}
+  button,.seg button{touch-action:manipulation}
+  #q{min-width:0;flex:1 1 120px}
+  .cnt{margin-left:0}
+  .meta{gap:6px 12px;font-size:12px}
+  #tblWrap{display:none}
+  #mc{display:block}
+  .mc{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px;
+    content-visibility:auto;contain-intrinsic-size:auto 112px}
+  .mc-head{display:flex;align-items:center;gap:9px;margin-bottom:2px}
+  .mc-name{flex:1;min-width:0;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mc-n{flex:none;color:var(--mute);font-size:11px}
+  .mc-row{display:grid;grid-template-columns:28px 1fr 1fr 56px;align-items:center;gap:4px;
+    padding:5px 0;border-top:1px solid var(--line)}
+  .mc-row:first-of-type{border-top:0}
+  .mc-seat{color:var(--mute);font-size:11px}
+  .mc-row>span>b{font-size:13px}
+  .mc-row small{display:block;color:var(--mute);font-size:10px;line-height:1.25}
+  .mc-d{text-align:right}
+  .mc-legend{color:var(--mute);font-size:11px;padding:0 2px 6px}
+}
+/* 夜间：只换配色，版式不变；分享图仍按白天样式输出 */
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;
+  --accent:#5b93ff;--up:#ff7676;--down:#3ddc84;--ctrl:#20262f;--thead:#1d232b;--hover:#212a36;--thumb:#2a313c}
+html[data-theme="dark"] .seg button.on{background:var(--accent);color:#fff}
+</style>
+<script src="../assets/site_theme.js?v=202612270311-da5ee7"></script>
+</head>
+<body>
+<div style="margin-bottom:10px"><a href="../" style="color:var(--accent,#2563eb);text-decoration:none">← 目录</a></div>
+<div class="wrap">
+  <h1>起手单卡胜率查询</h1>
+
+  <div class="panel" style="margin-top:14px">
+    <div class="row">
+      <span class="grp"><label>口径</label><div class="seg" id="popBtns"></div></span>
+      <span class="grp"><label>小局</label><div class="seg" id="scopeBtns"></div></span>
+    </div>
+    <div class="row">
+      <label>分组</label>
+      <select id="groupSel"><option value="">全部</option><option value="own">己方是某卡组</option><option value="opp">对手是某卡组</option><option value="own_tac">己方是某战术</option><option value="opp_tac">对手是某战术</option></select>
+      <select id="catSel" disabled><option value="">先选分组</option></select>
+      <span class="grp" id="mirrorGrp" hidden><label>内战</label><div class="seg" id="mirrorBtns"></div></span>
+      <span class="muted" id="groupHint"></span>
+    </div>
+    <div class="row">
+      <label>找卡</label><input id="q" placeholder="卡名">
+      <label>排序</label>
+      <select id="sortSel">
+        <option value="first">先手摸到胜率</option>
+        <option value="firstDelta">先手增益 Δ</option>
+        <option value="second">后手摸到胜率</option>
+        <option value="secondDelta">后手增益 Δ</option>
+        <option value="n">样本量</option>
+        <option value="name">卡名</option>
+      </select>
+      <button class="mini" id="dirBtn" title="切换升降序">↓ 降序</button>
+      <label style="margin-left:8px">Δ</label>
+      <select id="deltaSel">
+        <option value="without">Δ = 摸到 − 带牌没摸到</option>
+        <option value="baseline">Δ = 摸到 − 全场均值</option>
+      </select>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="row">
+      <label>门槛</label>
+      <span class="muted">先手 ≥</span><input id="minFirst" type="number" min="0" style="width:60px">
+      <span class="muted">次 · 后手 ≥</span><input id="minSecond" type="number" min="0" style="width:60px">
+      <span class="muted">次</span>
+      <select id="thLogic"><option value="and">和</option><option value="or">或</option></select>
+      <button class="mini" id="resetTh">恢复默认</button>
+    </div>
+    <div class="row">
+      <label>出图</label>
+      <span class="muted">前</span><input id="outRows" type="number" min="1" value="20" style="width:62px">
+      <span class="muted">张</span>
+      <button class="mini" id="makeImg">生成图片</button>
+      <button class="mini" id="copyImg">复制图片</button>
+      <span class="muted" id="imgStatus"></span>
+    </div>
+  </div>
+
+  <div class="panel meta" id="meta"></div>
+  <div class="panel compare" id="compare" hidden></div>
+
+  <div class="tablewrap" id="tblWrap">
+    <table id="tblMain">
+      <thead><tr>
+        <th>卡名</th><th>先手·摸到</th><th>先手·带牌没摸到</th><th>先手 Δ</th>
+        <th>后手·摸到</th><th>后手·带牌没摸到</th><th>后手 Δ</th><th>样本</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+  </div>
+  <div id="mc"></div>
+
+  <div class="panel" style="margin-top:12px">
+    <details>
+      <summary>数据概况</summary>
+      <div id="overview"></div>
+    </details>
+  </div>
+</div>
+
+<script src="../data/opening_web_data.js?v=202612270311-da5ee7"></script>
+<!-- 卡图按 160KB 分片、明细 ~33MB 都 defer：表格先用「卡号 + 文字」画出来，
+     数据到了再补卡图、启用分组选择。同步加载会让弱网线路白屏几分钟（12-13 反馈）。 -->
+<script defer src="../data/opening_web_art.js?v=202612270311-da5ee7" onload="window.__openingArt&&window.__openingArt()"></script>
+<script defer src="../data/opening_web_heavy.js?v=202612270311-da5ee7" onload="window.__openingHeavy&&window.__openingHeavy()"></script>
+<script>
+const D = window.OPENING_DATA;
+const ART = window.OPENING_ART || {};
+const ART_BASE = '../data/', ART_V = '?v=2fc3dd9d';   // web_build 打包时替换成相对前缀 + 版本号
+const $ = id => document.getElementById(id);
+const SCOPES = {all:'全部小局', g1:'G1 主牌局', g2:'G2 换备局', g3:'G3 决胜局'};
+const DEFAULTS = {first:D ? D.meta.default_min_first : 3, second:D ? D.meta.default_min_second : 3};
+const state = {pop:'both', scope:'all', group:'', cat:'', q:'', sort:'first', desc:true,
+  minFirst:DEFAULTS.first, minSecond:DEFAULTS.second, thLogic:'and', deltaMode:'without',
+  mirror:false};
+
+if (!D) {
+  document.body.innerHTML = '<div class="wrap panel">数据未加载：确认 data/opening_web_data.js 已生成。</div>';
+  throw new Error('opening_web_data.js missing');
+}
+
+// 卡图分片（12-13）：引导包到后并行拉片，一片到就补一次图；片很小，弱网也不会整包失败。
+function loadParts(base, n, cb){
+  for(let i = 0; i < n; i++){
+    const s = document.createElement('script');
+    s.src = ART_BASE + base + '_' + i + '.js' + ART_V;
+    s.async = true; s.onload = cb; s.onerror = cb;
+    document.head.appendChild(s);
+  }
+}
+let artTimer = 0;
+function repaintArt(){                       // 多片同时到达只重画一次
+  if(artTimer) return;
+  artTimer = setTimeout(() => {
+    artTimer = 0;
+    if(!state.group || heavyReady()) renderTable();
+  }, 300);
+}
+window.__openingArt = function(){
+  window.__openingArtPart();
+  if(window.__openingArtParts) return;
+  window.__openingArtParts = 1;
+  loadParts('opening_web_art', window.OPENING_ART_N | 0, window.__openingArtPart);
+};
+window.__openingArtPart = function(){
+  const A = window.OPENING_ART || {};
+  Object.keys(A).forEach(k => { ART[k] = A[k]; });
+  repaintArt();
+};
+// 分组/战术明细晚到（defer ~33MB）：并回 D.pops，分组选择从此可用。
+window.__openingHeavy = function(){
+  const H = window.OPENING_HEAVY || {};
+  Object.entries(H.pops || {}).forEach(([k, v]) => {
+    if(!D.pops[k]) return;
+    D.pops[k].groups = v.groups || {};
+    D.pops[k].tactics = v.tactics || {};
+  });
+  renderAll();
+};
+function heavyReady(){const p=D.pops[state.pop];return !!(p&&p.groups)}
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function pct(v){return v==null||v===undefined?'—':Math.round(v*100)+'%'}
+function nz(v){return v==null||v===undefined?'—':String(v)}
+// 二项比例 90% Wilson 区间：k=胜局数，n=样本；n=0 返回 null（显示「—」）。
+// 用精确胜局数而非四舍五入的 rate 反推，小样本（n=1~3）才不会算出越界区间。
+function wilson(k,n,z){
+  k=Number(k); n=Number(n);
+  if(!n||n<=0||k==null||isNaN(k)) return null;
+  z=z||1.645;
+  const p=k/n, d=1+z*z/n;
+  const c=(p+z*z/(2*n))/d;
+  const h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return [Math.max(0,c-h),Math.min(1,c+h)];
+}
+function ciText(k,n){
+  const r=wilson(k,n);
+  return r?Math.round(r[0]*100)+'–'+Math.round(r[1]*100):'—';
+}
+function deltaValue(c,seat){
+  const v=(c&&c[seat])||{},n=v.n||0,m=v.n_without||0;
+  if(!n||!m) return null;
+  if(state.deltaMode==='baseline'){
+    const all=(v.with_rate*n+v.without_rate*m)/(n+m);
+    return v.with_rate-all;                 // 相对该座位全场均值（含摸到局）
+  }
+  return v.with_rate-v.without_rate;        // 默认：相对没摸到
+}
+function deltaHTML(c,seat){
+  const v=deltaValue(c,seat);
+  if(v==null||v===undefined||Math.abs(v)<0.00005) return '<span class="muted">—</span>';
+  return '<span class="'+(v>0?'up':'down')+'">'+(v>0?'+':'')+(v*100).toFixed(1)+'%</span>';
+}
+// 小字写成「摸到次数/带牌次数」：两格共用同一个分母，读者能自己把摸到+没摸到加回带牌数，
+// 不会被 26 次 vs 35 次这种「看起来五五开」的分裂凭空劝退（比例只由牌表张数决定）。
+function cell(rate,n,wins,den){
+  const ci=wilson(wins,n);
+  const frac=den?(nz(n)+'/'+den):(nz(n)+' 次');
+  return '<b>'+pct(rate)+'</b><small>'+(ci?Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100)+' · ':'')+frac+'</small>';
+}
+function thumb(name){
+  const src=ART[name], first=esc(String(name||'?').slice(0,1));
+  if(!src) return '<span class="thumb"><span class="ph">'+first+'</span></span>';
+  return '<span class="thumb"><span class="ph">'+first+'</span><img src="'+src+
+    '" alt="" loading="lazy" onerror="this.remove()"></span>';
+}
+function isTac(g){return g==='own_tac'||g==='opp_tac'}
+// 分组键 own/opp/own_tac/opp_tac 的三个派生量只在这里解析一次：
+// 池名（groups/tactics）、侧别、类别词。别处一律调这三个，不自己 slice/_tac 后缀。
+function groupBase(g){return isTac(g)?g.slice(0,-4):g}
+function groupKind(g){return isTac(g)?'战术':''}
+function groupLabel(g,cat,sep){return (groupBase(g)==='own'?'己方':'对手')+groupKind(g)+(sep||' = ')+cat}
+function groupPool(g){return (isTac(g)?D.pops[state.pop].tactics:D.pops[state.pop].groups)||{}}
+// 只有「对手=某组」存在内战之分：己方组本来就把内战算在自己卡组里。
+function oppSide(){return !!state.group && groupBase(state.group)==='opp'}
+function useMirror(){return oppSide() && state.mirror}
+// 「含内战」= 基础表（排除内战）+ 生成器给的内战增量。
+// 增量每条只含内战行的计数，n/wins/n_without/wins_without/n_deck 全可加；
+// 率和 Δ 不能相加，必须用合成后的计数重算。这样不必存两份 opp 表。
+function addSeat(x,y){
+  x=x||{}; y=y||{};
+  const n=(x.n||0)+(y.n||0), nw=(x.n_without||0)+(y.n_without||0);
+  const w=(x.wins||0)+(y.wins||0), ww=(x.wins_without||0)+(y.wins_without||0);
+  return {n:n,n_without:nw,n_deck:(x.n_deck||0)+(y.n_deck||0),wins:w,wins_without:ww,
+    with_rate:n?w/n:null,without_rate:nw?ww/nw:null,
+    delta:(n&&nw)?w/n-ww/nw:null};
+}
+function mixRate(r1,n1,r2,n2){
+  const t=(n1||0)+(n2||0);
+  return t&&r1!=null&&r2!=null?((r1*(n1||0)+r2*(n2||0))/t):(r1!=null?r1:r2);
+}
+function mergeMirror(base,m){
+  if(!base||!m||!m.cards||!m.cards.length) return base;
+  // 必须建新对象：groupCats() 每次渲染都会调，原地改 D 里的卡表会让数字越滚越大。
+  const idx={};
+  for(const c of base.cards||[]){
+    idx[c.card]={card:c.card,categories:c.categories,
+      first:Object.assign({},c.first),second:Object.assign({},c.second)};
+  }
+  for(const c of m.cards){
+    const cur=idx[c.card];
+    if(cur){cur.first=addSeat(cur.first,c.first);cur.second=addSeat(cur.second,c.second);}
+    else idx[c.card]={card:c.card,categories:c.categories||1,
+      first:addSeat(c.first,{}),second:addSeat(c.second,{})};
+  }
+  const cards=Object.values(idx);
+  const nf=(base.n_first||0)+(m.n_first||0), ns=(base.n_second||0)+(m.n_second||0);
+  return Object.assign({},base,{
+    n_duels:(base.n_duels||0)+(m.n_duels||0),
+    n_rows:(base.n_rows||0)+(m.n_rows||0),
+    n_first:nf, n_second:ns,
+    n_mirror:(base.n_mirror||0)+(m.n_mirror||0),
+    first_win_rate:mixRate(base.first_win_rate,base.n_first,m.first_win_rate,m.n_first),
+    second_win_rate:mixRate(base.second_win_rate,base.n_second,m.second_win_rate,m.n_second),
+    n_seen:Math.max(base.n_seen||0,m.n_seen||0,cards.length),
+    n_cards:cards.length, cards:cards});
+}
+// 当前分组下的 {组名: 快照}：顶层是「全部小局」，G1/G2/G3 在 scopes 下（生成器 --group-scopes）。
+// 该小局没预算/没可比卡的组直接不收，不拿全小局的样本冒充单局。
+function groupCats(){
+  const pool=groupPool(state.group)[groupBase(state.group)]||{};
+  const want=useMirror(), out={};
+  for(const k in pool){
+    let v=state.scope==='all'?pool[k]:(pool[k].scopes||{})[state.scope];
+    if(want&&v&&v.mirror) v=mergeMirror(v,v.mirror);
+    if(v&&v.cards&&v.cards.length) out[k]=v;
+  }
+  return out;
+}
+function viewSnap(){
+  if(state.group) return groupCats()[state.cat]||null;
+  return D.pops[state.pop].scopes[state.scope]||null;
+}
+function scopeLabel(){return SCOPES[state.scope]||SCOPES.all}
+// 当前视图的完整标题（分组 + 小局 + 内战口径）：meta 行与分享图共用，避免两处各拼一遍。
+function viewLabel(){
+  if(!state.group) return scopeLabel();
+  return groupLabel(state.group,state.cat)+(useMirror()?'（含内战）':'')+' · '+scopeLabel();
+}
+// 分段按钮只建一次、点击只切 class。
+// ⛔ 点击后不要重建 innerHTML：手机会把「点击目标已被替换」的后续点击丢掉，
+// 表现出来就是点几次才中一次（11-30 用户反馈「很多时候不能正确选择」）。
+function setSeg(id, items, cur){
+  const box=$(id);
+  const sig=items.map(x=>x[0]+(x[2]?':d':'')).join(',');
+  if(box.dataset.sig!==sig){
+    box.innerHTML=items.map(x=>'<button data-k="'+x[0]+'"'+(x[2]?' disabled':'')+'>'
+      +x[1]+'</button>').join('');
+    box.dataset.sig=sig;
+  }
+  for(const b of box.children) b.classList.toggle('on', b.dataset.k===cur);
+}
+function renderSegs(){
+  setSeg('popBtns', Object.keys(D.pops).map(k=>[k, esc(D.pops[k].label)]), state.pop);
+  // 分组视角也能切小局（11-30 改）：分组数据里 G1/G2/G3 各算一套，
+  // 不再因为选了分组就把后三个按钮灰掉。
+  setSeg('scopeBtns', Object.entries(SCOPES).map(([k,v])=>[k, v]), state.scope);
+}
+function renderGroups(){
+  // 内战开关只在「对手=某组」出现；己方组的内部对局本来就属于自己这个卡组。
+  $('mirrorGrp').hidden=!oppSide();
+  if(oppSide()) setSeg('mirrorBtns',[['ex','排除'],['in','含']],state.mirror?'in':'ex');
+  if(!state.group){$('catSel').disabled=true;$('catSel').innerHTML='<option value="">先选分组</option>';
+    $('groupHint').textContent='';return;}
+  if(!heavyReady()){                       // 明细包 defer 未到：先给一句，别显示「没有样本」
+    $('catSel').disabled=true;
+    $('catSel').innerHTML='<option value="">分组明细加载中…</option>';
+    $('groupHint').textContent='明细包较大，加载完会自动出现';return;}
+  const cats=Object.entries(groupCats()).sort((a,b)=>b[1].n_duels-a[1].n_duels);
+  if(!cats.some(([c])=>c===state.cat)) state.cat=cats.length?cats[0][0]:'';
+  $('catSel').disabled=!cats.length;
+  $('catSel').innerHTML=cats.length?cats.map(([c,v])=>
+    '<option value="'+esc(c)+'"'+(c===state.cat?' selected':'')+'>'+esc(c)+' · '+v.n_duels+'局/'+v.n_cards+'卡</option>').join('')
+    :'<option value="">'+(state.scope==='all'?'该口径暂无分组卡表':esc(scopeLabel())+' 没有分组样本')+'</option>';
+  const cur=cats.find(([c])=>c===state.cat);
+  // 内战局数在 meta 行里（含内战时 n_mirror>0），这里只在「没有内战可算」时说明一句。
+  $('groupHint').textContent=oppSide()&&cur&&!cur[1].mirror?'该组没有内战对局':'';
+}
+function renderMeta(){
+  const s=viewSnap(), p=D.pops[state.pop];
+  if(!s){$('meta').innerHTML='<span class="muted">'+
+    (state.group&&!heavyReady()?'分组明细加载中…'
+      :(state.group?'该分组在 '+esc(scopeLabel())+' 没有可比数据':'没有可用数据'))+'</span>';return;}
+  const label=viewLabel();
+  const items=[
+    ['范围',label],
+    ['对局',nz(s.n_duels)+' 局'],
+    ['起手次数',nz(s.n_rows)+' 次'+(state.pop==='one'?'（仅前百方）':'')],
+    ['达标卡',eligibleCount(s)+'/'+s.cards.length+' 张'],
+    ['先手均值',pct(s.first_win_rate)],['后手均值',pct(s.second_win_rate)],
+    ['窗口',D.meta.days+' 天']
+  ];
+  if(s.n_mirror) items.push(['内战',Math.floor(s.n_mirror/2)+' 局']);
+  $('meta').innerHTML=items.map(([k,v])=>'<span><span class="muted">'+k+'：</span><b>'+v+'</b></span>').join('');
+  $('minFirst').value=state.minFirst; $('minSecond').value=state.minSecond;
+  $('thLogic').value=state.thLogic;
+}
+function eligible(c){
+  const f=(c.first&&c.first.n)||0,s=(c.second&&c.second.n)||0;
+  return state.thLogic==='and'
+    ? (f>=state.minFirst && s>=state.minSecond)
+    : (f>=state.minFirst || s>=state.minSecond);
+}
+function eligibleCount(s){return (s&&s.cards||[]).filter(eligible).length}
+function cardsOf(s){
+  let cards=(s&&s.cards||[]).filter(eligible);
+  const q=state.q.trim();
+  if(q) cards=cards.filter(c=>c.card&&c.card.indexOf(q)>=0);
+  const val=c=>{
+    switch(state.sort){
+      case 'firstDelta':return deltaValue(c,'first');
+      case 'second':return c.second&&c.second.with_rate;
+      case 'secondDelta':return deltaValue(c,'second');
+      case 'n':return (c.first&&c.first.n_deck||0)+(c.second&&c.second.n_deck||0);
+      case 'name':return c.card;
+      default:return c.first&&c.first.with_rate;
+    }
+  };
+  cards.sort((a,b)=>{
+    const x=val(a),y=val(b);
+    if(typeof x==='string'||typeof y==='string'){
+      const t=String(x||'').localeCompare(String(y||''),'zh');
+      return state.desc?-t:t;
+    }
+    const xx=(x==null?-1:x),yy=(y==null?-1:y);
+    if(xx!==yy) return state.desc?yy-xx:xx-yy;
+    return ((b.first&&b.first.n_deck||0)+(b.second&&b.second.n_deck||0))-
+           ((a.first&&a.first.n_deck||0)+(a.second&&a.second.n_deck||0));
+  });
+  return cards;
+}
+function renderTable(){
+  const cards=cardsOf(viewSnap());
+  $('cnt').textContent='显示 '+cards.length+' 张';
+  $('tb').innerHTML=cards.map(c=>{
+    const a=c.first||{},b=c.second||{};
+    const n=(a.n_deck||0)+(b.n_deck||0);
+    return '<tr><td><span class="cardcell">'+thumb(c.card)+'<span>'+esc(c.card)+
+      (n<8?' <span class="muted" style="font-size:11px">('+n+'次)</span>':'')+'</span></span></td>'+
+      '<td>'+cell(a.with_rate,a.n,a.wins,a.n_deck)+'</td>'+
+      '<td>'+cell(a.without_rate,a.n_without,a.wins_without,a.n_deck)+'</td>'+
+      '<td>'+deltaHTML(c,'first')+'</td><td>'+cell(b.with_rate,b.n,b.wins,b.n_deck)+'</td>'+
+      '<td>'+cell(b.without_rate,b.n_without,b.wins_without,b.n_deck)+'</td>'+
+      '<td>'+deltaHTML(c,'second')+'</td>'+
+      '<td title="牌表带此卡的局数：先手 '+(a.n_deck||0)+' · 后手 '+(b.n_deck||0)+'">'+n+'</td></tr>';
+  }).join('')||'<tr><td colspan="8" class="muted" style="text-align:center;padding:24px">'
+    +(state.group&&!heavyReady()?'分组明细加载中…':'没有匹配的卡')+'</td></tr>';
+  renderMobile(cards);
+}
+// 手机端卡片：与表格同一份 cards、同一个 cell()/deltaHTML()，只是换成两行布局
+function mcCard(c){
+  const a=c.first||{},b=c.second||{};
+  return '<div class="mc"><div class="mc-head">'+thumb(c.card)+
+    '<span class="mc-name">'+esc(c.card)+'</span><span class="mc-n">'+
+      ((a.n_deck||0)+(b.n_deck||0))+' 次</span></div>'+
+    '<div class="mc-row"><span class="mc-seat">先手</span>'+
+      '<span>'+cell(a.with_rate,a.n,a.wins,a.n_deck)+'</span>'+
+      '<span>'+cell(a.without_rate,a.n_without,a.wins_without,a.n_deck)+'</span>'+
+      '<span class="mc-d">'+deltaHTML(c,'first')+'</span></div>'+
+    '<div class="mc-row"><span class="mc-seat">后手</span>'+
+      '<span>'+cell(b.with_rate,b.n,b.wins,b.n_deck)+'</span>'+
+      '<span>'+cell(b.without_rate,b.n_without,b.wins_without,b.n_deck)+'</span>'+
+      '<span class="mc-d">'+deltaHTML(c,'second')+'</span></div></div>';
+}
+function renderMobile(cards){
+  $('mc').innerHTML=cards.length
+    ? '<div class="mc-legend">摸到 · 带牌没摸到 · Δ（小字 = 次数/带牌局数）</div>'+cards.map(mcCard).join('')
+    : '<div class="muted" style="padding:20px;text-align:center">没有匹配的卡</div>';
+}
+function findCard(key,name){
+  const p=D.pops[key],sc=p.scopes[state.scope];
+  return sc&&sc.cards&&sc.cards.find(c=>c.card===name)||null;
+}
+function sideHTML(c){
+  if(!c) return '<td class="muted">无数据</td>';
+  const a=c.first||{},b=c.second||{};
+  return '<td>'+cell(a.with_rate,a.n,a.wins)+cell(b.with_rate,b.n,b.wins)+'</td>';
+}
+function renderCompare(){
+  const q=state.q.trim();
+  if(!q){$('compare').hidden=true;return;}
+  const names=[...new Set((D.pops.both.scopes[state.scope]||{cards:[]}).cards
+    .concat((D.pops.one.scopes[state.scope]||{cards:[]}).cards)
+    .filter(c=>c.card&&c.card.indexOf(q)>=0).map(c=>c.card))].slice(0,6);
+  if(!names.length){$('compare').hidden=true;return;}
+  $('compare').hidden=false;
+  $('compare').innerHTML='<h2>两口径对比 · '+esc(q)+'（'+SCOPES[state.scope]+'）</h2>'+
+    '<table><thead><tr><th>卡名</th><th>双方前百 先/后</th><th>一方前百 先/后</th></tr></thead><tbody>'+
+    names.map(name=>{
+      const both=findCard('both',name),one=findCard('one',name);
+      const low=(both&&!eligible(both))||(one&&!eligible(one));
+      return '<tr><td><span class="cardcell">'+thumb(name)+esc(name)+
+        (low?' <span class="muted" style="font-size:11px">未达标</span>':'')+'</span></td>'+
+        sideHTML(both)+sideHTML(one)+'</tr>';
+    }).join('')+'</tbody></table>';
+}
+function renderOverview(){
+  $('overview').innerHTML='<table class="ov"><tr><th>口径</th><th>全部小局</th><th>G1</th><th>G2</th><th>G3</th><th>己方分组/对手分组</th></tr>'+
+    Object.entries(D.pops).map(([k,p])=>{
+      const sc=['all','g1','g2','g3'].map(s=>{const v=p.scopes[s];return v?v.n_duels+'局/'+eligibleCount(v)+'卡':'—'});
+      const gs=['own','opp'].map(g=>Object.values(p.groups[g]||{}).filter(v=>eligibleCount(v)>0).length);
+      return '<tr><td>'+esc(p.label)+'</td>'+sc.map(x=>'<td>'+x+'</td>').join('')+
+        '<td>'+gs[0]+' / '+gs[1]+' 组</td></tr>';
+    }).join('')+'</table>'+
+    '<p class="muted" style="margin:8px 0 0">摸到/没摸到的比例由牌表张数决定：40 张牌带 3 张，起手 5 张摸到率约 34%。</p>';
+}
+function renderAll(){renderSegs();renderGroups();renderMeta();renderCompare();renderTable();renderOverview()}
+
+// ── 分享图：canvas 直出 PNG；卡图用内嵌 data URL，file:// 下 canvas 不被污染 ──
+function loadImg(src){
+  return new Promise(res=>{
+    if(!src){res(null);return}
+    const im=new Image();
+    im.onload=()=>res(im); im.onerror=()=>res(null); im.src=src;
+  });
+}
+async function renderToBlob(){
+  const s=viewSnap(), p=D.pops[state.pop];
+  const lim=parseInt($('outRows').value,10);
+  const n=Math.max(1,Math.min(100,Number.isFinite(lim)?lim:20));
+  const rows=cardsOf(s).slice(0,n);
+  const W=900,RH=76,TOP=112,BOT=58,S=2;
+  const cv=document.createElement('canvas');
+  cv.width=W*S; cv.height=(TOP+rows.length*RH+BOT)*S;
+  const x=cv.getContext('2d'); x.scale(S,S);
+  x.fillStyle='#ffffff'; x.fillRect(0,0,W,cv.height/S);
+  x.fillStyle='#2563eb'; x.fillRect(0,0,W,6);
+  const face='"Microsoft YaHei","PingFang SC",sans-serif';
+  const text=(str,px,py,size,color,align,weight)=>{
+    x.fillStyle=color; x.font=(weight?weight+' ':'')+size+'px '+face;
+    x.textAlign=align||'left'; x.fillText(String(str),px,py);
+  };
+  const label=viewLabel();
+  text('起手单卡胜率 · '+p.label+' · '+label,24,38,22,'#1f2430','left','600');
+  text((s?nz(s.n_duels):'—')+'局 · 门槛 先'+state.minFirst+'/后'+state.minSecond+
+       '·'+(state.thLogic==='and'?'和':'或')+
+       ' · 达标 '+eligibleCount(s)+' 张 · 先后手均值 '+
+       (s?pct(s.first_win_rate)+' / '+pct(s.second_win_rate):'—'),24,64,14,'#6b7280');
+  text('Δ='+(state.deltaMode==='baseline'?'摸到−全场均值':'摸到−带牌没摸到'),W-24,64,13,'#6b7280','right');
+  x.fillStyle='#f3f4f6'; x.fillRect(16,80,W-32,26);
+  [[70,'卡名'],[300,'先手 摸到'],[380,'带牌没摸到'],[460,'Δ'],
+   [560,'后手 摸到'],[640,'带牌没摸到'],[720,'Δ'],[840,'样本']]
+    .forEach(([px,t])=>text(t,px,98,13,'#4b5563','left','600'));
+  const imgs=await Promise.all(rows.map(c=>loadImg(ART[c.card])));
+  rows.forEach((c,i)=>{
+    const y=TOP+i*RH;
+    if(i%2===0){x.fillStyle='#fafbfc';x.fillRect(16,y,W-32,RH)}
+    const im=imgs[i];
+    if(im) x.drawImage(im,24,y+9,38,54);
+    else{
+      x.fillStyle='#eef0f3'; x.fillRect(24,y+9,38,54);
+      text(String(c.card||'?').slice(0,1),43,y+46,20,'#9aa1ad','center');
+    }
+    const a=c.first||{},b=c.second||{};
+    x.save(); x.beginPath(); x.rect(70,y+10,220,RH-12); x.clip();
+    text(c.card,70,y+32,16,'#1f2430','left','600');
+    x.restore();
+    text('摸到'+(a.n||0)+'/'+(a.n_deck||0),70,y+52,12,'#9aa1ad');
+    const col=(px,v,dvKey)=>{
+      if(dvKey){
+        const dv=deltaValue(c,dvKey);
+        text(dv==null?'—':(dv>0?'+':'')+(dv*100).toFixed(1)+'%',px,y+30,15,
+             dv==null?'#9aa1ad':(dv>0?'#c62828':dv<0?'#1b7f4b':'#9aa1ad'),'left','600');
+      }else{
+        text(pct(v.with_rate),px,y+30,15,'#1f2430','left','600');
+        const ci=wilson(v.wins,v.n);
+        if(ci) text(Math.round(ci[0]*100)+'–'+Math.round(ci[1]*100),px,y+48,11,'#9aa1ad');
+        text((v.n||0)+'/'+(v.n_deck||0),px,y+(ci?64:52),11,'#9aa1ad');
+      }
+    };
+    col(300,a); col(380,{with_rate:a.without_rate,n:a.n_without,wins:a.wins_without,n_deck:a.n_deck}); col(460,a,'first');
+    col(560,b); col(640,{with_rate:b.without_rate,n:b.n_without,wins:b.wins_without,n_deck:b.n_deck}); col(720,b,'second');
+    text((a.n_deck||0)+(b.n_deck||0),840,y+38,15,'#1f2430','left','600');
+    x.strokeStyle='#eef0f2'; x.beginPath(); x.moveTo(16,y+RH); x.lineTo(W-16,y+RH); x.stroke();
+  });
+  const fy=TOP+rows.length*RH+28;
+  text('一种可能 · 区间=Wilson 90% · '+D.meta.generated_at.slice(0,10),24,fy,13,'#9aa1ad');
+  text(D.meta.days+'天',W-24,fy,12,'#9aa1ad','right');
+  return await new Promise(res=>cv.toBlob(res,'image/png'));
+}
+function imgName(){
+  return '起手胜率_'+(state.pop==='both'?'双方前百':'任一方前百')+'_'+
+    (state.group?(groupKind(state.group)+groupBase(state.group)+state.cat):'全量')+'_'+
+    (useMirror()?'含内战_':'')+
+    state.scope+'_'+
+    D.meta.generated_at.slice(0,10)+'.png';
+}
+function saveBlob(blob,name){
+  const u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u; a.download=name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(u),2000);
+}
+$('makeImg').addEventListener('click',async()=>{
+  $('imgStatus').textContent='正在生成…';
+  try{
+    const blob=await renderToBlob();
+    if(!blob) throw new Error('toBlob failed');
+    saveBlob(blob,imgName()); $('imgStatus').textContent='已下载 PNG';
+  }catch(e){$('imgStatus').textContent='生成失败：'+e.message}
+});
+$('copyImg').addEventListener('click',async()=>{
+  $('imgStatus').textContent='正在生成…';
+  try{
+    const blob=await renderToBlob();
+    if(!blob) throw new Error('toBlob failed');
+    await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    $('imgStatus').textContent='已复制，可直接粘贴';
+  }catch(e){$('imgStatus').textContent='复制失败，请用「生成图片」下载'}
+});
+
+$('popBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+  state.pop=b.dataset.k;state.cat='';renderAll()});
+$('scopeBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b||b.disabled)return;
+  state.scope=b.dataset.k;renderAll()});
+$('groupSel').addEventListener('change',e=>{state.group=e.target.value;state.cat='';renderAll()});
+$('mirrorBtns').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;
+  state.mirror=b.dataset.k==='in';renderAll()});
+$('catSel').addEventListener('change',e=>{state.cat=e.target.value;renderAll()});
+$('q').addEventListener('input',e=>{state.q=e.target.value;renderCompare();renderTable()});
+$('sortSel').addEventListener('change',e=>{state.sort=e.target.value;renderTable()});
+$('dirBtn').addEventListener('click',()=>{state.desc=!state.desc;
+  $('dirBtn').textContent=state.desc?'↓ 降序':'↑ 升序';renderTable()});
+function applyTh(){
+  const f=parseInt($('minFirst').value,10),s=parseInt($('minSecond').value,10);
+  state.minFirst=Number.isFinite(f)?Math.max(0,Math.floor(f)):DEFAULTS.first;
+  state.minSecond=Number.isFinite(s)?Math.max(0,Math.floor(s)):DEFAULTS.second;
+  state.thLogic=$('thLogic').value==='or'?'or':'and';
+  renderMeta();renderCompare();renderTable();renderOverview();
+}
+$('deltaSel').addEventListener('change',e=>{state.deltaMode=e.target.value;renderTable()});
+$('minFirst').addEventListener('change',applyTh);
+$('minSecond').addEventListener('change',applyTh);
+$('thLogic').addEventListener('change',applyTh);
+$('resetTh').addEventListener('click',()=>{
+  $('minFirst').value=DEFAULTS.first; $('minSecond').value=DEFAULTS.second;
+  $('thLogic').value='and'; applyTh();
+});
+renderAll();
+</script>
+<script src="../assets/site_usage.js?v=202612270311-da5ee7" data-page="winrate"></script>
+</body>
+</html>
