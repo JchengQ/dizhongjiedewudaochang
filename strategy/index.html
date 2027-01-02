@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>环境攻略 | MyCard 天梯环境站</title>
+<meta name="description" content="各卡组的构筑思路、检索调度图、终场拼图与对局攻略，由玩家投稿与数据统计共同维护。">
+<meta property="og:title" content="环境攻略 | MyCard 天梯环境站">
+<meta property="og:description" content="各卡组的构筑思路、检索调度图、终场拼图与对局攻略，由玩家投稿与数据统计共同维护。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dzjxbl.de5.net/">
+<meta name="robots" content="index,follow">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:32px 18px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px}
+.back{color:var(--accent);text-decoration:none;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.bar{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:9px;cursor:pointer;position:relative;overflow:hidden}
+.bar:hover{background:color-mix(in srgb,var(--accent) 8%,transparent)}
+.bar img,.bar .ph{width:34px;height:49px;border-radius:6px;flex:none;object-fit:cover;background:var(--line)}
+.bar .ph{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:16px}
+.bar .fill{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:9px;pointer-events:none}
+.bar .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;position:relative}
+.bar .nm b{margin-right:8px;color:var(--mute);font-weight:400;font-variant-numeric:tabular-nums}
+.bar .ct{position:relative;color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+.bar.zero{opacity:.55}
+.detail .head{display:flex;gap:16px;align-items:flex-start}
+.detail img,.detail .ph{width:92px;height:132px;border-radius:10px;object-fit:cover;background:var(--line);flex:none}
+.detail .ph{display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:30px}
+.detail h2{margin:0 0 4px;font-size:19px}
+.detail .meta{color:var(--mute);font-size:13px}
+.detail a{color:var(--accent);text-decoration:none;font-size:13px}
+.guide p{margin:8px 0}
+.guide .big{font-size:26px;color:var(--mute);text-align:center;margin:16px 0 8px}
+.subbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;cursor:pointer;padding:0}
+.guide{margin-top:16px;border-top:1px solid var(--line);padding-top:12px}
+.oprow{display:flex;gap:10px;flex-wrap:wrap}
+.op{flex:1 1 240px;min-width:0;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.op-h{display:flex;width:100%;gap:8px;align-items:center;flex-wrap:wrap;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:9px 12px;cursor:pointer}
+.op-h b{font-weight:600;font-size:14px}
+.op-s{color:var(--mute);font-size:12.5px}
+.op-h .caret{margin-left:auto;color:var(--mute);font-size:12px;transition:transform .15s}
+.op.on .caret{transform:rotate(180deg)}
+.op-b{border-top:1px solid var(--line);padding:8px 12px 10px;font-size:13px}
+.glist{margin:4px 0 0;padding:0;list-style:none}
+.glist li{padding:1px 0}
+.gsec{margin:12px 0 0;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card)}
+.gsec h4{margin:0 0 4px;font-size:13px;font-weight:600;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.gsec .gtxt,.op-b{white-space:pre-wrap;word-break:break-word}
+.gsec .gtxt{font-size:13px}
+.gsec img{max-width:100%;border-radius:8px;margin-top:8px;display:block}
+.ts{color:var(--mute);font-size:11px;font-weight:400;margin-left:auto}
+.swloading{color:var(--mute);font-size:12px}
+.gsec svg{max-width:100%;height:auto;display:block}
+.gsec svg .swe{stroke-opacity:.22;transition:stroke-opacity .12s}
+.gsec svg.sw-hi .swe{stroke-opacity:.05}
+.gsec svg.sw-hi .swe.on{stroke-opacity:.95;stroke-width:2}
+.gsec svg .swn{cursor:pointer;transition:opacity .12s}
+.gsec svg.sw-hi .swn{opacity:.35}
+.gsec svg.sw-hi .swn.on{opacity:1}
+.gsec svg .swn.on circle,.gsec svg .swn.on rect{stroke:var(--accent);stroke-width:2.5}
+.op-h .ts{margin-left:auto}
+.op-h .ts + .caret{margin-left:0}
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:99;padding:18px}
+.dlg{background:var(--card);color:var(--ink);border-radius:12px;padding:16px 18px;max-width:320px;width:100%;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dlg h3{margin:0 0 8px;font-size:15px}
+.dlg p{margin:6px 0;font-size:13px;word-break:break-all}
+.dlg .row{display:flex;gap:10px;justify-content:flex-end;margin-top:12px}
+.dlg .row a,.dlg .row button{font:inherit;font-size:13px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--ink);text-decoration:none;cursor:pointer}
+.dlg .row .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0}
+.chip{border:1px solid var(--line);background:var(--ctrl,transparent);color:var(--ink);border-radius:7px;padding:4px 9px;cursor:pointer;font-size:12px}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.deck{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.dkbar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dkbar .mini{border:1px solid var(--line);background:var(--ctrl,transparent);color:var(--ink);border-radius:8px;padding:4px 10px;font:inherit;font-size:12px;cursor:pointer}
+.gt{font-size:12px;color:var(--mute);margin:10px 0 6px}
+.gt b{color:var(--ink);font-size:12.5px}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;max-width:760px}
+.bcell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.zone{position:relative;display:block;width:100%;aspect-ratio:59/86;border:1px dashed var(--line);border-radius:7px;background:color-mix(in srgb,var(--line) 25%,var(--card));overflow:hidden;font:inherit;color:var(--mute)}
+.zone img{width:100%;height:100%;object-fit:cover;display:block}
+.zone .zt{position:absolute;left:3px;top:3px;z-index:1;font-size:10px;line-height:1;padding:2px 4px;border-radius:4px;background:rgba(0,0,0,.58);color:#fff}
+.zone .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:11px;line-height:1.2;padding:2px;text-align:center;word-break:break-all;color:var(--mute)}
+.gitem{border-top:1px solid var(--line);padding:10px 0 2px}
+.gitem:first-child{border-top:0;padding-top:2px}
+.gopen{display:flex;width:100%;gap:10px;align-items:baseline;flex-wrap:wrap;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:0;cursor:pointer}
+.gopen b{font-size:14px}
+.gopen span{font-size:12px;color:var(--mute)}
+.gopen .caret{margin-left:auto;transition:transform .15s}
+.gitem.on .caret{transform:rotate(180deg)}
+.gbody{padding-top:8px}
+.gbody[hidden]{display:none}
+.gmeta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.gmeta b{font-size:14px}
+.gmeta span{font-size:12px;color:var(--mute)}
+.gdesc{margin:10px 0 0;background:color-mix(in srgb,var(--line) 22%,var(--card));border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:12px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;white-space:pre-wrap;word-break:break-word}
+.bcell .zn{font-size:10.5px;line-height:1.2;color:var(--mute);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:13px}
+.tiles{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px;max-width:900px}
+.dt{position:relative;background:var(--thumb,var(--line));border-radius:6px;overflow:hidden;text-align:center}
+.dt img{display:block;width:100%;height:auto;aspect-ratio:64/92;object-fit:cover}
+.dt .ph{aspect-ratio:64/92;display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:14px}
+.tn{font-size:10.5px;line-height:1.2;padding:2px 2px 3px;color:var(--ink);word-break:break-all}
+.tc{font-size:9.5px;color:var(--mute);text-align:center;padding:0 2px 3px}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff}
+@media (max-width:600px){.wrap{padding:22px 14px 40px}.bar{padding:8px 8px}.tiles{grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.tn{font-size:9.5px}}
+</style>
+<script src="../assets/site_theme.js?v=202701030412-20432f"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 目录</a>
+  <div id="listView">
+    <h1>环境攻略</h1>
+    <div class="sub" id="meta">载入中…</div>
+    <div class="panel" id="bars"></div>
+  </div>
+  <div id="detailView" hidden>
+    <a class="back" href="#" id="backList">← 列表</a>
+    <div class="panel detail" id="detail"></div>
+  </div>
+  <div class="sub" style="margin-top:14px"><span id="usage" data-usage="both" hidden></span></div>
+</div>
+<script src="../data/strategy_web_data.js?v=202701030412-20432f"></script>
+<script src="../data/help_art.js?v=202701030412-20432f"></script>
+<script src="../data/help_open_data.js?v=202701030412-20432f"></script>
+<script>
+const D = window.STRATEGY_DATA || {meta:{},cats:[]};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ART_BASE = '../data/', ART_V = '?v=93864f5e';
+let artReady = false;
+(function loadArt(){                     // 代表卡图单独成包，晚到不影响列表先出
+  const s = document.createElement('script');
+  s.src = ART_BASE + 'strategy_web_art.js' + ART_V;
+  s.onload = s.onerror = () => { artReady = true; render(); };
+  document.head.appendChild(s);
+})();
+
+/* 排序（用户 12-29 拍板）：前200使用人数降序；同数与 0 人的按首字母 */
+const cats = [...(D.cats || [])].sort((a,b) =>
+  b.n - a.n || a.cat.localeCompare(b.cat, 'zh-Hans-CN'));
+
+const artOf = c => (window.STRATEGY_ART || {})[c.rep];
+const SUBMIT_MAIL = '1402599801@qq.com';
+function submitMsg(name, tac){
+  return '[投稿] ' + name + (tac ? ' / ' + tac : '') + '\n' +
+    '页面：' + location.origin + '/strategy/?cat=' + encodeURIComponent(name) +
+    (tac ? '&t=' + encodeURIComponent(tac) : '') + '\n';
+}
+function submitUrl(name, tac){
+  const q = 'subject=' + encodeURIComponent('[投稿] ' + name + (tac ? ' / ' + tac : '')) +
+    '&body=' + encodeURIComponent(submitMsg(name, tac) + '\n');
+  return 'mailto:' + SUBMIT_MAIL + '?' + q;
+}
+function copyText(t){
+  if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(t).catch(()=>false);
+  return new Promise(res => {
+    const ta = document.createElement('textarea');
+    ta.value = t; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+    ta.remove(); res(ok);
+  });
+}
+function openSubmit(name, tac){
+  copyText(SUBMIT_MAIL);
+  const old = $('subMask'); if (old) old.remove();
+  const mask = document.createElement('div');
+  mask.className = 'mask'; mask.id = 'subMask';
+  mask.innerHTML = '<div class="dlg"><h3>投稿</h3>' +
+    '<p>邮箱已复制：<b>' + SUBMIT_MAIL + '</b></p>' +
+    '<p>也可直接加 QQ 同号发送。请附上牌表或攻略内容。</p>' +
+    '<p><a href="../help/?cat=' + encodeURIComponent(name) +
+      (tac ? '&t=' + encodeURIComponent(tac) : '') +
+      '" style="color:var(--accent)">用投稿表单填写（场面拼图 / 检索调度）→</a></p>' +
+    '<div class="row"><button id="subClose">关闭</button>' +
+    '<a id="subMail" href="' + submitUrl(name, tac) + '">邮件App打开</a></div></div>';
+  document.body.appendChild(mask);
+  mask.addEventListener('click', e => { if (e.target === mask) mask.remove(); });
+  $('subClose').addEventListener('click', () => mask.remove());
+}
+function thumb(c){
+  const u = artOf(c);
+  return u ? '<img loading="lazy" src="' + u + '" alt="' + esc(c.name) + '">'
+           : '<div class="ph">' + esc(c.cat.slice(0,1)) + '</div>';
+}
+function syncUrl(){
+  try{
+    const p = new URLSearchParams(location.search);
+    if (cat) p.set('cat', cat); else p.delete('cat');
+    if (cat && tac) p.set('t', tac); else p.delete('t');
+    const s = p.toString();
+    history.replaceState(null, '', location.pathname + (s ? '?' + s : '') + location.hash);
+  }catch(e){}
+  // 小类切换后通知评论区重新挂载（comments.js 监听 site:urlchange）
+  try{ document.dispatchEvent(new CustomEvent('site:urlchange')); }catch(e){}
+}
+
+let cat = '', tac = '', deckOpen = false;
+try{
+  const u = new URLSearchParams(location.search);
+  cat = (u.get('cat') || '').trim();
+  tac = (u.get('t') || '').trim();
+}catch(e){}
+if (cat && !cats.some(c => c.cat === cat)) cat = '';
+
+/* 卡图：/help/ 同一套 help_art 按小类分片（card_flow.build_help_art 生成），
+   只拉当前小类那一片，不再整包拉 top_web_art 16 片（1.6MB gz） */
+const artShards = {};
+function deckArtKey(){
+  const c = cats.find(x => x.cat === cat); if (!c) return null;
+  const subs = c.subs || [];
+  const t = tac || (subs.length === 1 ? subs[0].t : '');
+  return t ? c.cat + '||' + t : null;
+}
+function ensureDeckArt(){
+  const i = (window.HELP_ART_A || {})[deckArtKey()];
+  if (i == null) { fillDeckArt(); return; }
+  if (artShards[i]) return;
+  artShards[i] = 1;
+  const p = document.createElement('script');
+  p.src = ART_BASE + 'help_art_' + i + '.js' + ART_V;
+  p.onload = fillDeckArt;
+  p.onerror = () => { delete artShards[i]; };
+  document.head.appendChild(p);
+}
+function fillDeckArt(){
+  const A = window.HELP_ART || {};
+  document.querySelectorAll('.dt[data-cid], .zone[data-cid]').forEach(el => {
+    const cid = +el.dataset.cid, art = A[cid];
+    if (!art) return;
+    const ph = el.querySelector('.ph'); if (!ph) return;
+    const img = document.createElement('img');
+    img.loading = 'lazy'; img.alt = el.title || ''; img.src = art;
+    ph.replaceWith(img);
+  });
+  fillSwArt();
+}
+/* 已收录 · 某卡开：按当前大类/小类展示投稿，卡图复用同小类 help_art 分片 */
+const OPEN_ZONES = [
+  ['emz1','额左',1,3],['emz2','额右',1,5],['ex','除外',1,7],
+  ['fz','场地',2,1],['m1','怪1',2,2],['m2','怪2',2,3],['m3','怪3',2,4],
+  ['m4','怪4',2,5],['m5','怪5',2,6],['gy','墓地',2,7],
+  ['s1','魔1',3,2],['s2','魔2',3,3],['s3','魔3',3,4],['s4','魔4',3,5],['s5','魔5',3,6]
+];
+function openGalleryHtml(catName, sub){
+  const items = (window.HELP_OPEN || []).filter(e =>
+    e.cat === catName && (!e.sub || !sub || e.sub === sub));
+  if (!items.length) return '';
+  const c = cats.find(x => x.cat === catName) || {};
+  const cidOf = {};
+  Object.keys(c.decks || {}).forEach(k => {
+    const dk = c.decks[k];
+    ['main','extra','side'].forEach(seg => (dk[seg] || []).forEach(x => {
+      if (x[2] && !cidOf[x[0]]) cidOf[x[0]] = x[2];
+    }));
+  });
+  const A = window.HELP_ART || {};
+  return '<div class="gsec"><h4>某卡开<span class="ts">' + items.length + ' 篇投稿</span></h4>' +
+    items.map(e => {
+      const b = e.board || {};
+      const cells = OPEN_ZONES.map(([z, tag, r, col]) => {
+        const v = b[z], arr = Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []);
+        const nm = arr.join('、'), cid = cidOf[arr[0]] || 0;
+        let inner;
+        if (!nm) inner = '<div class="ph">—</div>';
+        else if (arr.length > 1) inner = '<div class="ph">' + esc(nm) + '</div>';
+        else inner = (A[cid] ? '<img loading="lazy" src="' + esc(A[cid]) + '" alt="' + esc(nm) + '">'
+                             : '<div class="ph">' + esc(nm) + '</div>');
+        return '<div class="bcell" style="grid-row:' + r + ';grid-column:' + col + '">' +
+          '<div class="zone" title="' + esc(tag + '：' + nm) + '"' +
+          (cid && arr.length === 1 ? ' data-cid="' + cid + '"' : '') + '>' +
+          '<span class="zt">' + tag + '</span>' + inner + '</div>' +
+          '<div class="zn">' + (nm ? esc(nm) : '&nbsp;') + '</div></div>';
+      }).join('');
+      return '<div class="gitem on"><button type="button" class="gopen"><b>' + esc(e.name || '') + '</b>' +
+        (e.author ? '<span>投稿：' + esc(e.author) + '</span>' : '') +
+        (e.time ? '<span>' + esc(e.time) + '</span>' : '') +
+        '<span class="caret">▾</span></button>' +
+        '<div class="gbody"><div class="board">' + cells + '</div>' +
+        '<pre class="gdesc">' + esc(e.desc || '') + '</pre></div></div>';
+    }).join('') + '</div>';
+}
+function fillSwArt(){
+  const A = window.HELP_ART || {};
+  document.querySelectorAll('#swBox image[data-cid], #scBox image[data-cid]').forEach(el => {
+    const art = A[+el.dataset.cid];
+    if (art && !el.getAttribute('href')) el.setAttribute('href', art);
+  });
+}
+function deckGroup(label, arr){
+  if (!arr || !arr.length) return '';
+  const A = window.HELP_ART || {};
+  let html = '', total = 0;
+  arr.forEach(x => {
+    const n = x[1] || 1, name = x[0], cid = x[2];
+    total += n;
+    for (let i = 0; i < n; i++){
+      const art = A[cid];
+      html += '<div class="dt" data-cid="' + cid + '" title="' + esc(name) + '">' +
+        (art ? '<img loading="lazy" src="' + art + '" alt="' + esc(name) + '">'
+             : '<div class="ph">' + esc(String(name).slice(0,1)) + '</div>') +
+        '<div class="tn">' + esc(name) + '</div></div>';
+    }
+  });
+  return '<div class="gt">' + label + ' <b>' + total + '</b></div><div class="tiles">' + html + '</div>';
+}
+function renderList(){
+  $('meta').textContent = '更新于 ' +
+    String(D.meta.generated_at || '—').slice(0, 16);
+  const max = Math.max(...cats.map(c => c.n), 1);
+  $('bars').innerHTML = cats.map((c, i) =>
+    '<div class="bar' + (c.n === 0 ? ' zero' : '') + '" data-cat="' + esc(c.cat) + '">' +
+      '<div class="fill" style="width:' + (c.n / max * 100).toFixed(1) + '%"></div>' +
+      thumb(c) +
+      '<span class="nm"><b>#' + (i + 1) + '</b>' + esc(c.cat) + '</span>' +
+      '<span class="ct">' + c.n + ' 人</span>' +
+    '</div>').join('') || '<div class="sub">暂无数据</div>';
+  $('bars').querySelectorAll('.bar').forEach(el =>
+    el.addEventListener('click', () => {
+      cat = el.dataset.cat; tac = ''; deckOpen = false; syncUrl(); render();
+      window.scrollTo({top: 0, behavior: 'smooth'});
+    }));
+}
+
+let swState = 0;   // 0 未加载 1 加载中 2 已加载
+function ensureSw(cb){
+  if (window.STRATEGY_SW){ fillSw(); return; }
+  if (swState === 1){ return; }
+  swState = 1;
+  const s = document.createElement('script');
+  s.src = ART_BASE + 'strategy_web_sw.js' + ART_V;
+  s.onload = () => { swState = 2; fillSw(); };
+  s.onerror = () => { swState = 0; };
+  document.head.appendChild(s);
+}
+function bindSw(box){
+  const svg = box.querySelector('svg'); if (!svg) return;
+  const edges = Array.from(svg.querySelectorAll('.swe'));
+  const nodes = Array.from(svg.querySelectorAll('.swn'));
+  let pinned = null;
+  function apply(i){
+    svg.classList.toggle('sw-hi', i != null);
+    const rel = new Set();
+    edges.forEach(e => {
+      const on = i != null && (+e.dataset.a === i || +e.dataset.b === i);
+      e.classList.toggle('on', on);
+      if (on){ rel.add(+e.dataset.a); rel.add(+e.dataset.b); }
+    });
+    nodes.forEach(n => n.classList.toggle('on',
+      i != null && (+n.dataset.i === i || rel.has(+n.dataset.i))));
+  }
+  nodes.forEach(n => {
+    const i = +n.dataset.i;
+    n.addEventListener('mouseenter', () => { if (pinned == null) apply(i); });
+    n.addEventListener('mouseleave', () => { if (pinned == null) apply(null); });
+    n.addEventListener('click', ev => {
+      ev.stopPropagation();
+      pinned = pinned === i ? null : i;
+      apply(pinned);
+    });
+  });
+  svg.addEventListener('click', () => { if (pinned != null){ pinned = null; apply(null); } });
+}
+function fillSw(){
+  const SW = window.STRATEGY_SW;
+  document.querySelectorAll('#swBox[data-sw]').forEach(box => {
+    if (!SW || box.dataset.done) return;
+    const svg = SW[box.dataset.sw];
+    if (svg){
+      box.innerHTML = svg; box.dataset.done = '1';
+      box.classList.remove('swloading');
+      bindSw(box);
+      ensureDeckArt(); fillSwArt();
+    }
+    else { const sec = box.closest('#swSec'); if (sec) sec.remove(); }
+  });
+}
+function swSecHtml(c, tac){
+  const subs = c.subs || [];
+  const t = tac || (subs.length === 1 ? subs[0].t : '');
+  if (!t) return '';
+  const key = c.cat + '||' + t;
+  const at = String((D.meta || {}).generated_at || '').replace('T', ' ').slice(0, 16);
+  return '<section class="gsec" id="swSec"><h4>小世界一图' +
+    '<span class="ts">' + esc(at) + '</span></h4>' +
+    '<div id="swBox" class="swloading" data-sw="' + esc(key) + '">载入中…</div></section>';
+}
+let scState = 0;   // 0 未加载 1 加载中 2 已加载
+function ensureSched(){
+  if (window.STRATEGY_SCHED){ fillSched(); return; }
+  if (scState === 1){ return; }
+  scState = 1;
+  const s = document.createElement('script');
+  s.src = ART_BASE + 'strategy_web_sched.js' + ART_V;
+  s.onload = () => { scState = 2; fillSched(); };
+  s.onerror = () => { scState = 0; };
+  document.head.appendChild(s);
+}
+function fillSched(){
+  const SC = window.STRATEGY_SCHED;
+  document.querySelectorAll('#scBox[data-sc]').forEach(box => {
+    if (!SC || box.dataset.done) return;
+    const svg = SC[box.dataset.sc];
+    if (svg){
+      box.innerHTML = svg; box.dataset.done = '1';
+      box.classList.remove('swloading');
+      bindSw(box);
+      ensureDeckArt(); fillSwArt();
+    }
+    else { const sec = box.closest('#scSec'); if (sec) sec.remove(); }
+  });
+}
+function schedSecHtml(c, tac){
+  const subs = c.subs || [];
+  const t = tac || (subs.length === 1 ? subs[0].t : '');
+  if (!t) return '';
+  const key = c.cat + '||' + t;
+  const at = String((D.meta || {}).generated_at || '').replace('T', ' ').slice(0, 16);
+  return '<section class="gsec" id="scSec"><h4>检索调度一图流' +
+    '<span class="ts">' + esc(at) + '</span></h4>' +
+    '<div id="scBox" class="swloading" data-sc="' + esc(key) + '">载入中…</div></section>';
+}
+function guideFor(c, tac){
+  const G = (D.guides || {})[c.cat];
+  if (!G) return null;
+  const subs = G.subs || {};
+  const wrap = v => Object.assign({updated_at: G.updated_at}, v);
+  if (tac && subs[tac]) return wrap(subs[tac]);
+  if (subs['']) return wrap(subs['']);
+  const ks = Object.keys(subs);
+  if (!tac && ks.length === 1) return wrap(subs[ks[0]]);
+  if (!tac && !ks.length) return G;
+  return null;
+}
+function stapleSec(c, tac, FB){
+  const t = tac || ((c.subs || []).length === 1 ? c.subs[0].t : '');
+  const ST = t ? (c.staples || {})[t] : null;
+  if (!ST || !ST.cards || !ST.cards.length) return '';
+  const A = window.HELP_ART || {};
+  const cards = ST.cards.map(x => {
+    const nm = x[0], cid = x[1], used = x[2], n = x[3], av = x[4];
+    const art = A[cid];
+    return '<div class="dt" data-cid="' + cid + '" title="' + esc(nm) +
+      ' · ' + used + '/' + n + ' 副 · 通常 ' + av + ' 张">' +
+      (art ? '<img loading="lazy" src="' + art + '" alt="' + esc(nm) + '">'
+           : '<div class="ph">' + esc(String(nm).slice(0, 1)) + '</div>') +
+      '<div class="tn">' + esc(nm) + '</div>' +
+      '<div class="tc">' + used + '/' + n + '</div></div>';
+  }).join('');
+  const rg = ST.lo + '-' + ST.hi;
+  return '<section class="gsec" id="stSec"><h4>常用范用<span class="ts">' + esc(FB) +
+    '</span></h4><div class="tiles">' + cards + '</div>' +
+    '<div class="gt" title="该小类 ' + ST.n + ' 副主卡，全部范围 ' + ST.min + '-' + ST.max +
+    ' 张；按携带率排序，悬停看张数">常见范用卡位数 <b>' + esc(rg) + '</b></div></section>';
+}
+function guideHtml(c, tac){
+  const G = (D.guides || {})[c.cat];
+  const subs = c.subs || [];
+  const FB = (D.meta || {}).generated_at || '';
+  const SW = swSecHtml(c, tac);
+  const SC = schedSecHtml(c, tac);
+  const autoSt = stapleSec(c, tac, FB);
+  const submit = '<p style="text-align:center;margin:14px 0 0">' +
+    '<button type="button" class="subbtn" id="subBtn">投稿 →</button></p>';
+  const emptyMsg = c.n === 0 ? '该卡组不在前200 · 以上为参考构筑，欢迎投稿攻略' : '🚧 施工中';
+  const g = guideFor(c, tac);
+  if (!G && !autoSt) {
+    if (subs.length > 1 && !tac)
+      return '<div class="guide">' + SC + SW +
+        '<p class="sub" style="text-align:center;margin:14px 0">选择小类查看攻略</p>' + submit + '</div>';
+    return '<div class="guide">' + SC + SW + '<p class="big">' + emptyMsg + '</p>' + submit + '</div>';
+  }
+  const at = v => '<span class="ts">' + esc(String(v || FB).replace('T', ' ').slice(0, 16)) + '</span>';
+  const txt = v => v ? '<div class="gtxt">' + esc(String(v)) + '</div>' : '';
+  const fig = o => {
+    if (!o) return '';
+    if (typeof o === 'string') return txt(o);
+    return txt(o.text) + (o.image ? '<img loading="lazy" src="' + esc(o.image) +
+      '" alt="' + esc(o.title || '') + '">' : '');
+  };
+  let h = '';
+  let manualSt = false;
+  if (g){
+    const ops = g.openings || [];
+    if (ops.length){
+      h += '<div class="oprow">' + ops.map((o, i) => {
+        const lines = o.lines || [], comp = o.compromise || [];
+        const nf = o.negates != null ? o.negates : lines.length;
+        const sum = [o.ceiling ? esc(o.ceiling) : '', nf ? nf + '段阻抗' : ''].filter(Boolean).join('｜');
+        return '<div class="op"><button type="button" class="op-h" data-op="' + i + '">' +
+          '<b>' + esc(o.name || '') + '</b>' +
+          (sum ? '<span class="op-s">' + sum + '</span>' : '') +
+          at(o.updated_at || g.updated_at || FB) + '<span class="caret">▾</span></button>' +
+          '<div class="op-b" hidden>' +
+            (lines.length ? '<ul class="glist">' + lines.map(x => '<li>· ' + esc(x) + '</li>').join('') + '</ul>' : '') +
+            (comp.length ? '<div class="gt" style="margin-top:8px">单坑妥协场速查</div>' +
+              '<ul class="glist">' + comp.map(x => '<li>· ' + esc(x) + '</li>').join('') + '</ul>' : '') +
+          '</div></div>';
+      }).join('') + '</div>';
+    }
+    const sec = (title, body, obj) => body
+      ? '<section class="gsec"><h4>' + title + at((obj && obj.updated_at) || g.updated_at || FB) + '</h4>' + body + '</section>'
+      : '';
+    if (g.scheduling) h += sec('检索调度一图流', fig(g.scheduling), g.scheduling);
+    else if (SC) h += SC;
+    if (g.core) h += sec('运转核心', fig(g.core), g.core);
+    if (g.staple || g.staple_range){
+      manualSt = true;
+      const st = g.staple || {};
+      const sr = g.staple_range || (typeof st === 'object' ? st.range : '');
+      let body = fig(st);
+      if (sr) body += '<div class="gt" style="margin-top:6px">常见范用卡位数 ' + esc(sr) + '</div>';
+      h += sec('常用范用', body, typeof st === 'object' ? st : g);
+    }
+    if (g.small_world) h += sec('小世界一图', fig(g.small_world), g.small_world);
+  }
+  if (!g && SC) h += SC;
+  if (!manualSt && autoSt) h += autoSt;
+  if ((!g || !g.small_world) && SW) h += SW;
+  if (!h){
+    if (subs.length > 1 && !tac)
+      return '<div class="guide">' + SC + SW +
+        '<p class="sub" style="text-align:center;margin:14px 0">选择小类查看攻略</p>' + submit + '</div>';
+    return '<div class="guide">' + SC + SW + '<p class="big">' + emptyMsg + '</p>' + submit + '</div>';
+  }
+  h = '<div class="guide">' + h +
+    '<p style="text-align:center;margin:14px 0 0">' +
+    '<button type="button" class="subbtn" id="subBtn">' + (g ? '补充 / 纠错投稿 →' : '投稿 →') +
+    '</button></p></div>';
+  return h;
+}
+function renderDetail(){
+  const c = cats.find(x => x.cat === cat);
+  if (!c){ renderList(); return; }
+  const subs = c.subs || [];
+  if (tac && !subs.some(s => s.t === tac)) tac = '';
+  const chips = subs.length > 1
+    ? '<div class="chips">' +
+      '<button class="chip' + (tac ? '' : ' on') + '" data-t="">全部</button>' +
+      subs.map(s => '<button class="chip' + (s.t === tac ? ' on' : '') + '" data-t="' +
+        esc(s.t) + '">' + esc(s.t) + ' · ' + s.n + '人</button>').join('') +
+      '</div>'
+    : '';
+  const dk = ((tac || (subs.length === 1 ? subs[0].t : '')) && (c.decks || {})[tac || subs[0].t]) || null;
+  const isRef = c.n === 0 || (dk && dk.p && String(dk.p).indexOf('参考构筑') === 0);
+  const deck = dk
+    ? '<div class="deck"><div class="dkbar"><span>' + (isRef ? '参考构筑（非前200）' : '代表牌表') + '</span>' +
+      '<button type="button" class="mini" id="dkToggle">展开 ▾</button></div>' +
+      '<div id="dkBody" hidden>' +
+      deckGroup('主卡', dk.main) + deckGroup('额外', dk.extra) + deckGroup('副卡', dk.side) +
+      (dk.link ? '<div style="padding:6px 10px"><a href="' + esc(dk.link) +
+        '" target="_blank" rel="noopener">原构筑链接 →</a></div>' : '') +
+      '</div></div>'
+    : '';
+  $('detail').innerHTML =
+    '<div class="head">' + thumb(c) +
+      '<div><h2>' + esc(c.cat) + '</h2>' +
+      '<div class="meta">' + c.n + ' 人' +
+        (c.name ? '<br>' + esc(c.name) : '') + '</div>' +
+      '<p style="margin:8px 0 0"><a href="../top/?cat=' + encodeURIComponent(c.cat) +
+        '">看牌表 →</a></p></div></div>' + chips + deck +
+    openGalleryHtml(c.cat, tac || (subs.length === 1 ? subs[0].t : '')) +
+    guideHtml(c, tac);
+  $('detail').querySelectorAll('.chip').forEach(el => el.addEventListener('click', () => {
+    tac = el.dataset.t; deckOpen = false; syncUrl(); renderDetail();
+  }));
+  $('subBtn').addEventListener('click', () => openSubmit(c.cat, tac));
+  ensureSw(); ensureSched(); ensureDeckArt();
+  $('detail').querySelectorAll('.op-h,.gopen').forEach(el => el.addEventListener('click', () => {
+    const box = el.parentElement, body = el.nextElementSibling;
+    body.hidden = !body.hidden; box.classList.toggle('on', !body.hidden);
+  }));
+  const dkb = $('dkBody'), dkt = $('dkToggle');
+  if (dkb && dkt){
+    dkb.hidden = !deckOpen;
+    dkt.textContent = deckOpen ? '收起 ▴' : '展开 ▾';
+    dkt.addEventListener('click', () => {
+      deckOpen = !deckOpen; dkb.hidden = !deckOpen;
+      dkt.textContent = deckOpen ? '收起 ▴' : '展开 ▾';
+      if (deckOpen){ ensureDeckArt(); fillDeckArt(); }
+    });
+    if (deckOpen){ ensureDeckArt(); fillDeckArt(); }
+  }
+  $('listView').hidden = true;
+  $('detailView').hidden = false;
+}
+
+function render(){
+  if (cat){ renderDetail(); }
+  else { $('listView').hidden = false; $('detailView').hidden = true; renderList(); }
+}
+function paintDetail(){ if (cat) renderDetail(); }   // 卡图包晚到时只重画详情图
+
+$('backList').addEventListener('click', e => {
+  e.preventDefault(); cat = ''; tac = ''; syncUrl(); render();
+});
+render();
+</script>
+<script src="../assets/site_usage.js?v=202701030412-20432f" data-page="strategy"></script>
+
+<section class="cmt-wrap" id="site-cmt" hidden>
+  <div class="cmt-hd">评论</div>
+  <div id="twikoo"></div>
+</section>
+<script defer src="../data/twikoo.min.js?v=202701030412-20432f"></script>
+<script defer src="../assets/comments.js?v=202701030412-20432f"></script>
+</body>
+</html>

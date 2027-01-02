@@ -1,0 +1,1074 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>投稿与帮助 | MyCard 天梯环境站</title>
+<meta name="description" content="参与贡献：某卡开 / 终场拼图投稿、检索调度标注在线填写，卡图点选实时可视化。">
+<meta property="og:title" content="投稿与帮助 | MyCard 天梯环境站">
+<meta property="og:description" content="参与贡献：某卡开 / 终场拼图投稿、检索调度标注在线填写，卡图点选实时可视化。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://dzjxbl.de5.net/">
+<meta name="robots" content="index,follow">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1f2430;--mute:#6b7280;--line:#e5e7eb;--accent:#2563eb;--soft:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;min-height:100vh}
+.wrap{max-width:860px;margin:0 auto;padding:32px 18px calc(48px + env(safe-area-inset-bottom))}
+h1{font-size:22px;margin:0 0 4px}
+.sub{color:var(--mute);font-size:13px}
+.back{color:var(--accent);text-decoration:none;font-size:13px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:14px 0}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 0}
+.tab{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:9px;padding:7px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.tab.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.tab small{opacity:.78;font-size:11.5px;margin-left:4px}
+label.fl{display:block;font-size:12.5px;color:var(--mute);margin:10px 0 4px}
+input.fi,select.fi,textarea.fi{width:100%;font:inherit;font-size:13.5px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+textarea.fi{resize:vertical;min-height:84px;line-height:1.55}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.row2 > div{flex:1 1 180px;min-width:0}
+.hint{font-size:12px;color:var(--mute);margin:6px 0 0}
+.boardhead{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:14px 0 8px}
+.boardhead b{font-size:13.5px}
+.boardhead .hint{margin:0}
+.board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;max-width:760px;user-select:none}
+.zone.k{margin:0;box-sizing:border-box}
+.zone.k .stk{position:absolute;inset:0;z-index:1;pointer-events:none}
+.zone.k .sc{position:absolute;width:64%;aspect-ratio:59/86;border-radius:5px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,.45);background:var(--card);pointer-events:auto}
+.zone.k .sc img{width:100%;height:100%;object-fit:cover;display:block}
+.zone.k .sc .ph{font-size:9px}
+.zone.k .sc .sx{position:absolute;right:0;top:0;width:14px;height:14px;line-height:13px;font-size:12px;text-align:center;background:rgba(0,0,0,.68);color:#fff;cursor:pointer}
+.zone.k .more{position:absolute;right:2px;bottom:2px;z-index:5;font-size:10px;line-height:14px;padding:0 4px;border-radius:4px;background:rgba(0,0,0,.72);color:#fff}
+.zone .zt{z-index:6}
+.pksel{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 8px;font-size:12.5px;color:var(--mute)}
+.pksel[hidden]{display:none}
+.pksel .ck{display:inline-flex;align-items:center;gap:3px;padding:1px 3px 1px 8px;border:1px solid var(--line);border-radius:999px;color:var(--ink);background:var(--card)}
+.pksel .cx{padding:0 4px;font-size:14px;line-height:16px;color:var(--mute);cursor:pointer}
+.pksel .cx:hover{color:#c0392b}
+.pk-c.on{border-color:#3fa97a;box-shadow:0 0 0 2px rgba(63,169,122,.25)}
+.bcell{display:flex;flex-direction:column;gap:3px;min-width:0}
+.zone{position:relative;display:block;width:100%;aspect-ratio:59/86;border:1px dashed color-mix(in srgb,var(--line) 70%,var(--mute));border-radius:7px;background:color-mix(in srgb,var(--line) 25%,var(--card));padding:0;cursor:pointer;overflow:hidden;font:inherit;color:var(--mute)}
+.zone:hover{border-color:var(--accent)}
+.zone img{width:100%;height:100%;object-fit:cover;display:block}
+.zone .zt{position:absolute;left:3px;top:3px;z-index:1;font-size:10px;line-height:1;padding:2px 4px;border-radius:4px;background:rgba(0,0,0,.58);color:#fff}
+.zone .ph{display:flex;align-items:center;justify-content:center;width:100%;height:100%;font-size:11px;line-height:1.2;padding:2px;text-align:center;word-break:break-all;color:var(--mute)}
+.zone.on{border-style:solid;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 22%,transparent)}
+.zone.ro{cursor:default}
+.zone.ro:hover{border-color:color-mix(in srgb,var(--line) 70%,var(--mute))}
+.gitem{border-top:1px solid var(--line);padding:12px 0 2px}
+.gitem:first-child{border-top:0;padding-top:2px}
+.gopen{display:flex;width:100%;gap:10px;align-items:baseline;flex-wrap:wrap;border:0;background:none;font:inherit;color:var(--ink);text-align:left;padding:0;cursor:pointer}
+.gopen b{font-size:14px}
+.gopen span{font-size:12px;color:var(--mute)}
+.gopen .caret{margin-left:auto;transition:transform .15s}
+.gitem.on .caret{transform:rotate(180deg)}
+.gbody{padding-top:8px}
+.gbody[hidden]{display:none}
+.gmeta{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;margin-bottom:8px}
+.gmeta b{font-size:14px}
+.gmeta span{font-size:12px;color:var(--mute)}
+.gdesc{margin:10px 0 0;background:color-mix(in srgb,var(--line) 22%,var(--card));border:1px solid var(--line);border-radius:8px;padding:9px 11px;font:12px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",sans-serif;white-space:pre-wrap;word-break:break-word}
+.bcell .zn{font-size:10.5px;line-height:1.2;color:var(--mute);text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-height:13px}
+.picker{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.pk-h{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:8px}
+.pk-h b{font-size:13px}
+.pk-h input{flex:1 1 160px;font:inherit;font-size:13px;padding:5px 9px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink)}
+.pk-h button{font:inherit;font-size:12.5px;padding:4px 10px;border:1px solid var(--line);border-radius:7px;background:var(--card);color:var(--ink);cursor:pointer}
+.pk-h button.danger{color:#c0392b;border-color:color-mix(in srgb,#c0392b 35%,var(--line))}
+.pk-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(60px,1fr));gap:6px;max-height:300px;overflow:auto;padding:2px}
+.pk-c{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:3px;cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+.pk-c:hover{border-color:var(--accent)}
+.pk-c img,.pk-c .ph{width:100%;aspect-ratio:64/92;object-fit:cover;border-radius:4px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--line) 45%,var(--card));color:var(--mute);font-size:15px}
+.pk-c .nm{font-size:10px;line-height:1.15;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pk-c.a{border-color:#3f9fe0;box-shadow:0 0 0 2px rgba(63,159,224,.22)}
+.pk-c.b{border-color:#e08a3c;box-shadow:0 0 0 2px rgba(224,138,60,.22)}
+/* 检索调度 */
+.poolgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:330px;overflow:auto;padding:2px}
+.pt{border:1px solid var(--line);border-radius:6px;background:var(--card);padding:3px;cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+.pt:hover{border-color:var(--accent)}
+.pt img,.pt .ph{width:100%;aspect-ratio:64/92;object-fit:cover;border-radius:4px;display:flex;align-items:center;justify-content:center;background:color-mix(in srgb,var(--line) 45%,var(--card));color:var(--mute);font-size:15px}
+.pt .nm{font-size:10px;line-height:1.15;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt.a{border-color:#3f9fe0;box-shadow:0 0 0 2px rgba(63,159,224,.22)}
+.pt.b{border-color:#e08a3c;box-shadow:0 0 0 2px rgba(224,138,60,.22)}
+.selbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:color-mix(in srgb,var(--line) 14%,var(--card))}
+.slot{display:flex;align-items:center;gap:6px;min-height:40px;padding:3px 8px;border:1px dashed var(--line);border-radius:8px;font-size:12.5px;color:var(--mute);min-width:100px;max-width:230px}
+.slot.on{border-style:solid;color:var(--ink)}
+.slot.on.a{border-color:#3f9fe0}
+.slot.on.b{border-color:#e08a3c}
+.slot img{width:26px;border-radius:3px;display:block;flex:none}
+.slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.selbar .arrow{color:var(--mute)}
+.types{display:flex;gap:5px;flex-wrap:wrap;margin-left:auto}
+.tb{border:1px solid var(--c);color:var(--c);background:transparent;font:inherit;font-size:12.5px;padding:3px 10px;border-radius:7px;cursor:pointer}
+.tb:hover:not(:disabled){background:var(--c);color:#fff}
+.tb:disabled{opacity:.38;cursor:not-allowed}
+.clr{font:inherit;font-size:12px;color:var(--mute);background:none;border:0;cursor:pointer;padding:2px 4px}
+.erow{display:flex;align-items:center;gap:6px;padding:5px 4px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);font-size:12.5px;flex-wrap:wrap}
+.erow:last-child{border-bottom:0}
+.ea{font-weight:600;color:#2d6fa8}
+.eb{font-weight:600;color:#b06a22}
+.ets{display:flex;gap:4px;flex-wrap:wrap}
+.et{font-size:11px;color:var(--c);border:1px solid var(--c);border-radius:999px;padding:0 7px;line-height:18px}
+.erow .x{margin-left:auto;padding:0 7px;line-height:20px;font-size:14px;color:var(--mute);background:none;border:0;cursor:pointer}
+.erow.del .ea,.erow.del .eb{text-decoration:line-through;opacity:.55}
+.erow.del .et{opacity:.45}
+.xflag{margin-left:auto;font:inherit;font-size:11.5px;padding:1px 8px;border-radius:6px;border:1px solid var(--line);background:transparent;color:var(--mute);cursor:pointer}
+.xflag.on{color:#c0392b;border-color:#c0392b;background:color-mix(in srgb,#c0392b 12%,transparent)}
+.empty{color:var(--mute);font-size:12.5px;padding:10px 4px}
+.schedgraph{margin-top:8px;border:1px solid var(--line);border-radius:10px;padding:8px;background:var(--card)}
+.schedgraph svg{width:100%;max-width:720px;height:auto;display:block;margin:0 auto;font-family:inherit;user-select:none}
+.schedgraph svg .swe{stroke-opacity:.22;transition:stroke-opacity .12s}
+.schedgraph svg.sw-hi .swe{stroke-opacity:.05}
+.schedgraph svg.sw-hi .swe.on{stroke-opacity:.95;stroke-width:2}
+.schedgraph svg .swn{cursor:pointer;transition:opacity .12s}
+.schedgraph svg.sw-hi .swn{opacity:.35}
+.schedgraph svg.sw-hi .swn.on{opacity:1}
+.schedgraph svg .swn.on rect{stroke:var(--accent);stroke-width:2.5}
+.schedgraph .sqmsg{color:var(--mute);font-size:12.5px;padding:8px 4px}
+.schedgraph .serr{color:#c0392b;font-size:12px;padding:4px 4px 0}
+.gt{font-size:12px;color:var(--mute);margin:10px 0 6px}
+.pvbox{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.pvbox pre{margin:8px 0 0;background:color-mix(in srgb,var(--line) 22%,var(--card));border:1px solid var(--line);border-radius:8px;padding:10px 12px;font:12px/1.55 ui-monospace,Consolas,"Microsoft YaHei",monospace;white-space:pre-wrap;word-break:break-word;max-height:260px;overflow:auto}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.acts button,.acts a{font:inherit;font-size:13px;padding:7px 14px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;text-decoration:none}
+.acts .pri{background:var(--accent);border-color:var(--accent);color:#fff}
+.acts .ghost{background:transparent}
+.toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,10px);background:#1f2430;color:#fff;font-size:13px;padding:8px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:.18s;z-index:99}
+.toast.show{opacity:.95;transform:translate(-50%,0)}
+.contact{font-size:13px}
+.contact b{font-variant-numeric:tabular-nums}
+.ft{color:var(--mute);font-size:12px;margin-top:18px}
+html[data-theme="dark"]{--bg:#0f1216;--card:#181d24;--ink:#e7eaf0;--mute:#98a2b3;--line:#2a313c;--accent:#5b93ff;--soft:#16213a}
+@media (max-width:600px){.wrap{padding:22px 12px 40px}.board{gap:4px}.zone .zt{font-size:9px;padding:1px 3px}.bcell .zn{font-size:9.5px}.types{margin-left:0}}
+</style>
+<script src="../assets/site_theme.js?v=202701030412-20432f"></script>
+<script src="../data/help_open_data.js?v=202701030412-20432f"></script>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 目录</a>
+  <h1>或许你可以帮助我</h1>
+  <div class="sub">攻略靠大家投稿：能新增边、也能标出错误边请删、还能写补充说明；填完点「生成 .txt」，把文件发我 QQ 或邮箱即可。页面只在本机生成内容，不上传。</div>
+
+  <div class="tabs">
+    <button type="button" class="tab on" data-tab="open">某卡开 · 场面拼图</button>
+    <button type="button" class="tab" data-tab="sched">检索调度 · 卡→卡连线</button>
+  </div>
+
+  <!-- ============ 一、某卡开 ============ -->
+  <div id="tabOpen">
+    <div class="panel">
+      <div class="row2">
+        <div>
+          <label class="fl" for="selCat">大类</label>
+          <select class="fi" id="selCat"></select>
+        </div>
+        <div>
+          <label class="fl" for="selSub">小类</label>
+          <select class="fi" id="selSub"></select>
+        </div>
+      </div>
+      <label class="fl" for="opName">卡开名（起手 / 展开名）</label>
+      <input class="fi" id="opName" maxlength="40" placeholder="例如：灰流丽 + 魔女术的创造">
+      <label class="fl" for="opAuthor">署名（可选，想被感谢就填）</label>
+      <input class="fi" id="opAuthor" maxlength="20" placeholder="昵称，可不填">
+
+      <div class="boardhead">
+        <b>终场拼图</b>
+        <span class="hint">2 额外怪兽区 + 5 怪兽区 + 5 魔陷区 + 1 场地；第 7 列上格除外区、下格墓地（关键卡，可放多张）；点格子选卡，空着就留空</span>
+      </div>
+      <div class="board" id="board"></div>
+      <div class="picker" id="picker" hidden>
+        <div class="pk-h">
+          <b id="pkTitle"></b>
+          <input id="pkQ" placeholder="搜索牌池卡名…">
+          <button type="button" class="danger" id="pkClr">清空此格</button>
+          <button type="button" id="pkClose">关闭</button>
+        </div>
+        <div class="pksel" id="pkSel" hidden></div>
+        <div class="pk-grid" id="pkGrid"></div>
+      </div>
+
+      <label class="fl" for="opDesc">文字描述（展开路线、阻抗点、注意事项…）</label>
+      <textarea class="fi" id="opDesc" rows="5" placeholder="例如：通召魔女术工匠，开创造拉锻造女巫……&#10;终场：怪兽区 1 魔女术工匠，魔陷区 2 结晶魔术；阻抗：……"></textarea>
+
+      <div class="pvbox">
+        <div class="hint" style="margin:0">生成内容（可预览后再发送）</div>
+        <pre id="opPreview"></pre>
+        <div class="acts">
+          <button type="button" class="pri" id="opDl">生成 .txt</button>
+          <button type="button" id="opCopy">复制内容</button>
+          <a id="opMail" href="#">用邮件发送</a>
+          <button type="button" class="ghost" id="opReset">清空重写</button>
+        </div>
+        <div class="hint">也可以保存 .txt 后直接发 <b>QQ 1402599801</b> 或邮箱 <b>1402599801@qq.com</b>。</div>
+      </div>
+    </div>
+    <div class="panel" id="opGalleryPanel">
+      <div class="boardhead"><b>已收录 · 某卡开</b><span class="hint">投稿经核对后收录</span></div>
+      <div id="opGallery"></div>
+    </div>
+  </div>
+
+  <!-- ============ 二、检索调度 ============ -->
+  <div id="tabSched" hidden>
+    <div class="panel">
+      <div class="row2">
+        <div>
+          <label class="fl" for="sCat">大类</label>
+          <select class="fi" id="sCat"></select>
+        </div>
+        <div>
+          <label class="fl" for="sSub">小类</label>
+          <select class="fi" id="sSub"></select>
+        </div>
+      </div>
+      <label class="fl" for="sAuthor">署名（可选）</label>
+      <input class="fi" id="sAuthor" maxlength="20">
+
+      <div class="gt">怎么标：先点源卡 A，再点目标卡 B，然后点动作类型加一条边（A 调度出 B）。同名卡一张卡一条边即可。<br>删错误边：在下面「线上已标边」里点「标错」；其他想法写进「其他补充」。</div>
+      <div class="selbar" id="sSelbar"></div>
+      <input class="fi" id="sQ" placeholder="搜索牌池卡名…" style="margin-bottom:8px">
+      <div class="poolgrid" id="sPool"></div>
+
+      <div class="gt">新增 / 修改的边 <span id="sCnt"></span></div>
+      <div id="sEdges"></div>
+
+      <div class="gt">线上已标边 <span class="hint" style="margin:0">（点「标错」标记要删的错误边，再点取消）<span id="sPubCnt"></span></span></div>
+      <div id="sPubEdges"></div>
+
+      <label class="fl" for="sNote">其他补充（可选：删边理由、动作类型改判、漏标的卡…）</label>
+      <textarea class="fi" id="sNote" rows="3" placeholder="例如：某某 → 某某 其实算堆墓不算检索；或者说明某条边为什么错"></textarea>
+
+      <div class="gt">实时图 <span class="hint" style="margin:0">（和攻略页同款圆形有向图；加/删边即时重绘，悬停或点击卡图高亮连线）</span></div>
+      <div class="schedgraph" id="sGraph"></div>
+
+      <div class="pvbox">
+        <div class="hint" style="margin:0">生成内容</div>
+        <pre id="sPreview"></pre>
+        <div class="acts">
+          <button type="button" class="pri" id="sDl">生成 .txt</button>
+          <button type="button" id="sCopy">复制内容</button>
+          <a id="sMail" href="#">用邮件发送</a>
+          <button type="button" class="ghost" id="sReset">清空本小类的边</button>
+        </div>
+        <div class="hint">也可以保存 .txt 后直接发 <b>QQ 1402599801</b> 或邮箱 <b>1402599801@qq.com</b>。</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel contact">
+    <b>联系方式</b><br>
+    QQ：<b>1402599801</b>　邮箱：<b>1402599801@qq.com</b><br>
+    <span class="hint">草稿只存在浏览器本地，刷新不丢；换设备或清浏览器数据会丢失，建议先导出 .txt。</span>
+  </div>
+  <div class="ft"><span id="usage" data-usage="both" hidden></span></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script defer src="../data/strategy_web_data.js?v=202701030412-20432f"></script>
+<script defer src="../data/strategy_sched_pool.js?v=202701030412-20432f"></script>
+<script defer src="../data/strategy_sched_edges.js?v=202701030412-20432f"></script>
+<script defer src="../data/help_art.js?v=202701030412-20432f"></script>
+<script defer src="../assets/site_usage.js?v=202701030412-20432f" data-page="help"></script>
+<script>
+// 数据脚本 defer：等 DOMContentLoaded（数据脚本执行完）再跑主逻辑，首屏不用等数据串行下载
+document.addEventListener('DOMContentLoaded', function(){
+const D = window.STRATEGY_DATA || {cats: []};
+const ART_BASE = '../data/', ART_V = '?v=26e238cf';
+const MAIL = '1402599801@qq.com';
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(msg){
+  const t = $('toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove('show'), 1600);
+}
+
+/* ---------- 大类 / 小类 / 牌池 ---------- */
+const CATS = (D.cats || []).filter(c => c.decks && (c.subs || []).length)
+  .sort((a, b) => (b.n || 0) - (a.n || 0) || a.cat.localeCompare(b.cat, 'zh-Hans-CN'));
+function catObj(cat){ return CATS.find(x => x.cat === cat) || null; }
+function subsOf(cat){
+  const c = catObj(cat);
+  if (!c) return [];
+  return (c.subs || []).map(s => s.t).filter(t => (c.decks || {})[t]);
+}
+function poolOf(cat, sub){
+  const c = catObj(cat), dk = c && c.decks && c.decks[sub];
+  const seen = new Set(), out = [];
+  ['main','extra','side'].forEach((k, ki) => {
+    (dk && dk[k] || []).forEach(it => {
+      const cid = it[2] | 0;
+      if (!cid || seen.has(cid)) return;
+      seen.add(cid);
+      out.push({cid: cid, name: it[0], cnt: it[1] | 0, where: ki === 1 ? '额外' : (ki === 2 ? '副卡' : '主卡')});
+    });
+  });
+  return out;
+}
+
+/* ---------- 卡图（help_art：按小类分片，只拉当前小类那一片，不再全量拉 top_web_art 16 片） ---------- */
+const artShards = {};   // 片号 -> 1（已载）
+const artOf = cid => (window.HELP_ART || {})[cid];
+function ensureArtFor(cat, sub){
+  const i = (window.HELP_ART_A || {})[cat + '||' + sub];
+  if (i == null || artShards[i]) return;
+  artShards[i] = 1;
+  const s = document.createElement('script');
+  s.src = ART_BASE + 'help_art_' + i + '.js' + ART_V;
+  s.onload = refreshArtViews;
+  s.onerror = () => { delete artShards[i]; };   // 失败不标记，下次切小类还能重试
+  document.head.appendChild(s);
+}
+function refreshArtViews(){
+  renderBoard(); renderPicker();
+  renderSchedPool(); renderSchedGraph();
+  renderOpenGallery();
+}
+
+/* ================= 一、某卡开 ================= */
+const ZONES = ['emz1','emz2','m1','m2','m3','m4','m5','s1','s2','s3','s4','s5','fz','ex','gy'];
+const ZONE_INFO = {
+  emz1: {tag: '额左', name: '额外怪兽区-左', r: 1, c: 3},
+  emz2: {tag: '额右', name: '额外怪兽区-右', r: 1, c: 5},
+  m1: {tag: '怪1', name: '怪兽区 1', r: 2, c: 2},
+  m2: {tag: '怪2', name: '怪兽区 2', r: 2, c: 3},
+  m3: {tag: '怪3', name: '怪兽区 3', r: 2, c: 4},
+  m4: {tag: '怪4', name: '怪兽区 4', r: 2, c: 5},
+  m5: {tag: '怪5', name: '怪兽区 5', r: 2, c: 6},
+  fz: {tag: '场地', name: '场地', r: 2, c: 1},
+  s1: {tag: '魔1', name: '魔陷区 1', r: 3, c: 2},
+  s2: {tag: '魔2', name: '魔陷区 2', r: 3, c: 3},
+  s3: {tag: '魔3', name: '魔陷区 3', r: 3, c: 4},
+  s4: {tag: '魔4', name: '魔陷区 4', r: 3, c: 5},
+  s5: {tag: '魔5', name: '魔陷区 5', r: 3, c: 6},
+  ex: {tag: '除外', name: '除外区关键卡', r: 1, c: 7, multi: true},
+  gy: {tag: '墓地', name: '墓地关键卡', r: 2, c: 7, multi: true},
+};
+let board = {}, pickZone = null, OP_POOL = [];
+const KMAX = 3;   // 多卡格最多叠放显示几张
+
+// 单卡格存对象，多卡格（除外/墓地）存数组
+function arrOf(z){
+  const v = board[z];
+  if (!v) return [];
+  return Array.isArray(v) ? v.filter(Boolean) : [v];
+}
+function setCards(z, arr){
+  if (arr && arr.length) board[z] = ZONE_INFO[z].multi ? arr : arr[0];
+  else delete board[z];
+}
+function namesOf(z){ return arrOf(z).map(c => c.name); }
+
+function renderBoard(){
+  const b = $('board');
+  b.innerHTML = ZONES.map(z => {
+    const zi = ZONE_INFO[z], arr = arrOf(z);
+    let inner;
+    if (zi.multi){
+      if (!arr.length) inner = '<span class="ph">＋</span>';
+      else {
+        const show = arr.slice(0, KMAX), more = arr.length - show.length;
+        inner = '<span class="stk">' + show.map((c, i) => {
+          const img = c.cid ? artOf(c.cid) : '';
+          return '<span class="sc" style="left:' + (i * 18) + '%;top:' + (i * 5) + '%;z-index:' + (i + 1) + '" title="' + esc(c.name) + '">' +
+            (img ? '<img src="' + esc(img) + '" alt="' + esc(c.name) + '" loading="lazy">'
+                 : '<span class="ph">' + esc(c.name) + '</span>') +
+            '<span class="sx" data-del="' + i + '" title="移除">×</span></span>';
+        }).join('') + (more > 0 ? '<span class="more" title="' + esc(arr.slice(KMAX).map(c => c.name).join('、')) + '">+' + more + '</span>' : '') + '</span>';
+      }
+    } else {
+      const card = arr[0] || null, img = card && card.cid ? artOf(card.cid) : '';
+      inner = card
+        ? (img ? '<img src="' + esc(img) + '" alt="' + esc(card.name) + '" loading="lazy">'
+               : '<span class="ph">' + esc(card.name) + '</span>')
+        : '<span class="ph">＋</span>';
+    }
+    const nm = arr.length ? esc(namesOf(z).join('、')) : '&nbsp;';
+    return '<div class="bcell" style="grid-row:' + zi.r + ';grid-column:' + zi.c + '">' +
+      '<div class="zone' + (zi.multi ? ' k' : '') + (pickZone === z ? ' on' : '') +
+        '" role="button" tabindex="0" data-z="' + z + '" title="' + esc(zi.name) + '">' +
+        '<span class="zt">' + zi.tag + '</span>' + inner + '</div>' +
+      '<div class="zn">' + nm + '</div></div>';
+  }).join('');
+  b.querySelectorAll('.zone').forEach(el => {
+    el.addEventListener('click', e => {
+      const del = e.target.closest('.sx');
+      if (del){
+        const z = el.dataset.z, arr = arrOf(z);
+        arr.splice(+del.dataset.del, 1);
+        setCards(z, arr);
+        saveDraft(); renderBoard(); renderPicker(); renderPreview();
+        return;
+      }
+      openPicker(el.dataset.z);
+    });
+  });
+}
+function renderOpenGallery(){
+  const g = $('opGallery'), items = window.HELP_OPEN || [];
+  if (!items.length){ g.innerHTML = '<div class="empty">暂无收录投稿</div>'; return; }
+  g.innerHTML = items.map(e => {
+    const pool = poolOf(e.cat, e.sub);
+    const cidOf = nm => { const it = pool.find(x => x.name === nm); return it ? it.cid : 0; };
+    const b = e.board || {};
+    const cells = ZONES.map(z => {
+      const zi = ZONE_INFO[z], v = b[z];
+      const arr = Array.isArray(v) ? v.filter(Boolean) : (v ? [v] : []);
+      let inner;
+      if (zi.multi){
+        inner = arr.length
+          ? '<span class="stk">' + arr.slice(0, KMAX).map((nm, i) => {
+              const img = artOf(cidOf(nm));
+              return '<span class="sc" style="left:' + (i * 18) + '%;top:' + (i * 5) + '%;z-index:' + (i + 1) + '" title="' + esc(nm) + '">' +
+                (img ? '<img src="' + esc(img) + '" alt="' + esc(nm) + '" loading="lazy">'
+                     : '<span class="ph">' + esc(nm) + '</span>') + '</span>';
+            }).join('') + '</span>'
+          : '<span class="ph">＋</span>';
+      } else {
+        const nm = arr[0] || '', img = nm ? artOf(cidOf(nm)) : '';
+        inner = nm
+          ? (img ? '<img src="' + esc(img) + '" alt="' + esc(nm) + '" loading="lazy">'
+                 : '<span class="ph">' + esc(nm) + '</span>')
+          : '<span class="ph">＋</span>';
+      }
+      const nm = arr.join('、');
+      return '<div class="bcell" style="grid-row:' + zi.r + ';grid-column:' + zi.c + '">' +
+        '<div class="zone ro' + (zi.multi ? ' k' : '') + '" title="' + esc(zi.name) + (nm ? '：' + esc(nm) : '') + '">' +
+        '<span class="zt">' + zi.tag + '</span>' + inner + '</div>' +
+        '<div class="zn">' + (nm ? esc(nm) : '&nbsp;') + '</div></div>';
+    }).join('');
+    return '<div class="gitem on"><button type="button" class="gopen"><b>' + esc(e.name || '') + '</b>' +
+      '<span>' + esc(e.cat) + (e.sub && e.sub !== e.cat ? ' / ' + esc(e.sub) : '') + '</span>' +
+      (e.author ? '<span>投稿：' + esc(e.author) + '</span>' : '') +
+      (e.time ? '<span>' + esc(e.time) + '</span>' : '') +
+      '<span class="caret">▾</span></button>' +
+      '<div class="gbody"><div class="board">' + cells + '</div>' +
+      '<pre class="gdesc">' + esc(e.desc || '') + '</pre></div></div>';
+  }).join('');
+  g.querySelectorAll('.gopen').forEach(el => el.addEventListener('click', () => {
+    const box = el.parentElement, body = el.nextElementSibling;
+    body.hidden = !body.hidden; box.classList.toggle('on', !body.hidden);
+  }));
+  items.forEach(e => ensureArtFor(e.cat, e.sub));
+}
+function openPicker(z){
+  pickZone = z; $('picker').hidden = false;
+  $('pkTitle').textContent = '给「' + ZONE_INFO[z].name + '」选卡' + (ZONE_INFO[z].multi ? '（可多张，点一张加一张）' : '');
+  $('pkQ').value = ''; renderBoard(); renderPicker();
+  $('pkQ').focus();
+  $('picker').scrollIntoView({block: 'nearest', behavior: 'smooth'});
+}
+function closePicker(){ pickZone = null; $('picker').hidden = true; renderBoard(); }
+function renderPicker(){
+  if (pickZone == null) { $('pkSel').hidden = true; return; }
+  const zi = ZONE_INFO[pickZone], q = $('pkQ').value.trim().toLowerCase();
+  const chosen = namesOf(pickZone);
+  // 已选 chips（多卡格可逐个移除）
+  const sel = $('pkSel');
+  if (chosen.length){
+    sel.hidden = false;
+    sel.innerHTML = '<span>' + (zi.multi ? '已选（点下面卡图继续加）：' : '已选：') + '</span>' +
+      chosen.map((n, i) => '<span class="ck">' + esc(n) + '<span class="cx" data-d="' + i + '" title="移除">×</span></span>').join('');
+    sel.querySelectorAll('.cx').forEach(x => x.addEventListener('click', () => {
+      const arr = arrOf(pickZone);
+      arr.splice(+x.dataset.d, 1);
+      setCards(pickZone, arr);
+      saveDraft(); renderBoard(); renderPicker(); renderPreview();
+    }));
+  } else { sel.hidden = true; sel.innerHTML = ''; }
+  const items = OP_POOL.filter(c => !q || c.name.toLowerCase().includes(q));
+  let h = items.map(c => {
+    const img = artOf(c.cid);
+    const on = chosen.includes(c.name) ? ' on' : '';
+    return '<button type="button" class="pk-c' + on + '" data-cid="' + c.cid + '" title="' + esc(c.name) + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="ph">' + esc(c.name.slice(0, 1)) + '</span>') +
+      '<div class="nm">' + esc(c.name) + '</div></button>';
+  }).join('');
+  if (q && !items.length)
+    h = '<button type="button" class="pk-c" data-manual="1" style="grid-column:1/-1;padding:10px">' +
+      '牌池里没有，按名字记作「' + esc($('pkQ').value.trim()) + '」</button>';
+  if (!OP_POOL.length) h = '<div class="empty">该小类暂无牌表</div>';
+  $('pkGrid').innerHTML = h;
+  $('pkGrid').querySelectorAll('.pk-c').forEach(el => el.addEventListener('click', () => {
+    let c = null;
+    if (el.dataset.manual) c = {cid: 0, name: $('pkQ').value.trim()};
+    else c = OP_POOL.find(x => x.cid === +el.dataset.cid);
+    if (!c || !c.name) return;
+    const arr = arrOf(pickZone);
+    if (arr.some(x => x.name === c.name)) { toast('这张已经在里面了'); return; }
+    if (zi.multi){
+      arr.push({cid: c.cid, name: c.name});
+      setCards(pickZone, arr);
+      saveDraft(); renderPreview(); renderBoard(); renderPicker();
+    } else {
+      setCards(pickZone, [{cid: c.cid, name: c.name}]);
+      closePicker(); saveDraft(); renderPreview();
+    }
+  }));
+}
+function onOpenSubChange(reset){
+  OP_POOL = poolOf($('selCat').value, $('selSub').value);
+  if (reset){ board = {}; closePicker(); }
+  ensureArtFor($('selCat').value, $('selSub').value);
+  renderBoard(); saveDraft();
+}
+function buildOpenText(){
+  const cat = $('selCat').value, sub = $('selSub').value;
+  const name = $('opName').value.trim() || '(未填名称)';
+  const author = $('opAuthor').value.trim();
+  const desc = $('opDesc').value.trim();
+  const L = [];
+  L.push('【某卡开投稿】');
+  L.push('大类：' + cat);
+  L.push('小类：' + sub);
+  L.push('卡开名：' + name);
+  if (author) L.push('署名：' + author);
+  L.push('时间：' + nowStr());
+  L.push('');
+  L.push('【场面】');
+  const bj = {};
+  ZONES.forEach(z => {
+    const zi = ZONE_INFO[z], ns = namesOf(z);
+    bj[z] = zi.multi ? ns : (ns[0] || '');
+    L.push('  ' + zi.name + '：' + (ns.length ? ns.join('、') : '（空）'));
+  });
+  L.push('');
+  L.push('【描述】');
+  L.push(desc || '（未填）');
+  L.push('');
+  L.push('---- JSON（站长导入用）----');
+  L.push(JSON.stringify({cat: cat, sub: sub, name: name,
+    author: author || undefined, board: bj, desc: desc}));
+  return L.join('\r\n') + '\r\n';
+}
+
+/* ================= 二、检索调度 ================= */
+const EDGE_TYPES = ['检索', '特招', '堆墓', '回收'];
+const EDGE_COLOR = {'检索': '#3f9fe0', '特招': '#e08a3c', '堆墓': '#9a7bd0', '回收': '#3fa97a'};
+let S_POOL = [], sA = null, sB = null, sQ = '';
+const sEdges = {};   // "大类||小类" -> [[A, B, [type]], ...]
+const sDel = {};     // "大类||小类" -> {"A\u0001B": 1}  线上已标边里标错的（要删）
+const PDEL = '\u0001';
+
+// 发邮件用：固定大类/小类 + 全部已标边（按小类分组，一次可交多个小类）
+function schedEdgesAll(){
+  return Object.keys(sEdges).filter(k => (sEdges[k] || []).length);
+}
+function onSchedSubChange(){
+  S_POOL = schedPoolOf($('sCat').value, $('sSub').value);
+  sA = null; sB = null; $('sQ').value = ''; sQ = '';
+  ensureArtFor($('sCat').value, $('sSub').value);
+  renderSchedPool(); renderSchedSel(); renderSchedEdges(); renderPubEdges(); renderPreview();
+}
+function renderSchedPool(){
+  if (!$('sPool')) return;
+  const items = S_POOL.filter(c => !sQ || c.name.toLowerCase().includes(sQ));
+  let h = items.map(c => {
+    const img = artOf(c.cid);
+    const cls = (sA && sA.name === c.name) ? ' a' : (sB && sB.name === c.name) ? ' b' : '';
+    return '<button type="button" class="pt' + cls + '" data-cid="' + c.cid + '" title="' +
+      esc(c.name + ' · ' + c.where + ' ' + c.cnt) + '">' +
+      (img ? '<img src="' + esc(img) + '" alt="" loading="lazy">' : '<span class="ph">' + esc(c.name.slice(0, 1)) + '</span>') +
+      '<div class="nm">' + esc(c.name) + '</div></button>';
+  }).join('');
+  if (!items.length) h = '<div class="empty">' + (S_POOL.length ? '没有匹配的卡' : '该小类暂无牌表') + '</div>';
+  $('sPool').innerHTML = h;
+  $('sPool').querySelectorAll('.pt').forEach(el => el.addEventListener('click', () => {
+    const c = S_POOL.find(x => x.cid === +el.dataset.cid);
+    if (!c) return;
+    if (!sA) sA = c;
+    else if (sA.name === c.name) sA = null;
+    else if (sB && sB.name === c.name) sB = null;
+    else sB = c;
+    renderSchedPool(); renderSchedSel();
+  }));
+}
+function renderSchedSel(){
+  const slot = (card, cls, ph) => '<div class="slot ' + cls + (card ? ' on' : '') + '">' +
+    (card ? '<img src="' + esc(artOf(card.cid) || '') + '" alt="" onerror="this.style.display=\'none\'"><span>' +
+      esc(card.name) + '</span>' : '<span>' + ph + '</span>') + '</div>';
+  let h = slot(sA, 'a', '源卡 A') + '<span class="arrow">→</span>' + slot(sB, 'b', '目标卡 B');
+  h += '<div class="types">' + EDGE_TYPES.map(t => '<button type="button" class="tb" data-t="' + t +
+    '" style="--c:' + EDGE_COLOR[t] + '"' + ((!sA || !sB) ? ' disabled' : '') + '>' + t + '</button>').join('') + '</div>';
+  if (sA || sB) h += '<button type="button" class="clr" id="sClr">清除选择</button>';
+  $('sSelbar').innerHTML = h;
+  $('sSelbar').querySelectorAll('.tb').forEach(b => b.addEventListener('click', () => addSchedEdge(b.dataset.t)));
+  const c = $('sClr');
+  if (c) c.addEventListener('click', () => { sA = null; sB = null; renderSchedPool(); renderSchedSel(); });
+}
+function curKey(){ return $('sCat').value + '||' + $('sSub').value; }
+function addSchedEdge(t){
+  if (!sA || !sB || sA.name === sB.name) { if (sA && sB) toast('不要连自己'); return; }
+  const key = curKey();
+  const es = sEdges[key] || (sEdges[key] = []);
+  const i = es.findIndex(e => e[0] === sA.name && e[1] === sB.name);
+  if (i >= 0){
+    if (!es[i][2].includes(t)) es[i][2].push(t);
+    es[i][2] = EDGE_TYPES.filter(x => es[i][2].includes(x));
+  } else es.push([sA.name, sB.name, [t]]);
+  sB = null;
+  renderSchedPool(); renderSchedSel(); renderSchedEdges(); saveDraft(); renderPreview();
+}
+function renderSchedEdges(){
+  const key = curKey(), es = sEdges[key] || [];
+  $('sCnt').textContent = es.length ? '（' + es.length + '）' : '';
+  if (!es.length){
+    $('sEdges').innerHTML = '<div class="empty">还没有新增的边：先点源卡 A 和目标卡 B，再点右上角类型</div>';
+    renderSchedGraph();
+    return;
+  }
+  $('sEdges').innerHTML = es.map((e, i) =>
+    '<div class="erow"><span class="ea">' + esc(e[0]) + '</span><span class="arrow">→</span>' +
+    '<span class="eb">' + esc(e[1]) + '</span><span class="ets">' +
+    e[2].map(t => '<span class="et" style="--c:' + EDGE_COLOR[t] + '">' + t + '</span>').join('') +
+    '</span><button type="button" class="x" data-i="' + i + '" title="删除">×</button></div>').join('');
+  $('sEdges').querySelectorAll('.x').forEach(b => b.addEventListener('click', () => {
+    es.splice(+b.dataset.i, 1);
+    if (!es.length) delete sEdges[key];
+    renderSchedEdges(); saveDraft(); renderPreview();
+  }));
+  renderSchedGraph();
+}
+function pubEdgesOf(key){ return ((window.STRATEGY_SCHED_EDGES || {})[key]) || []; }
+function schedDelList(key){
+  const d = sDel[key] || {};
+  return Object.keys(d).map(k => k.split(PDEL));
+}
+function renderPubEdges(){
+  const box = $('sPubEdges'); if (!box) return;
+  const key = curKey(), es = pubEdgesOf(key), ds = sDel[key] || {};
+  const cnt = Object.keys(ds).length;
+  $('sPubCnt').textContent = es.length ? '（' + es.length + ' 条' + (cnt ? '，已标错 ' + cnt : '') + '）' : '';
+  if (!es.length){ box.innerHTML = '<div class="empty">该小类线上暂无已标边</div>'; return; }
+  box.innerHTML = es.map((e, i) => {
+    const on = !!ds[e[0] + PDEL + e[1]];
+    return '<div class="erow' + (on ? ' del' : '') + '"><span class="ea">' + esc(e[0]) + '</span><span class="arrow">→</span>' +
+      '<span class="eb">' + esc(e[1]) + '</span><span class="ets">' +
+      (e[2] || []).map(t => '<span class="et" style="--c:' + (EDGE_COLOR[t] || '#888') + '">' + t + '</span>').join('') +
+      '</span><button type="button" class="xflag' + (on ? ' on' : '') + '" data-i="' + i + '">' + (on ? '已标错' : '标错') + '</button></div>';
+  }).join('');
+  box.querySelectorAll('.xflag').forEach(b => b.addEventListener('click', () => {
+    const e = es[+b.dataset.i], pk = e[0] + PDEL + e[1];
+    const d = sDel[key] || (sDel[key] = {});
+    if (d[pk]) delete d[pk]; else d[pk] = 1;
+    if (!Object.keys(d).length) delete sDel[key];
+    renderPubEdges(); saveDraft(); renderPreview();
+  }));
+}
+/* ---------- 牌池：与 card_flow.py 同口径（前200玩家/代表牌表 主卡+额外，同名合并） ---------- */
+function schedPoolData(cat, sub){
+  const P = (window.STRATEGY_POOL || {})[cat + '||' + sub];
+  if (P && P.c && P.c.length)
+    return {tm: P.t[0] | 0, te: P.t[1] | 0,
+            cards: P.c.map(x => ({cid: x[0], name: x[1], m: x[2] | 0, e: x[3] | 0}))};
+  const list = poolOf(cat, sub);   // 兜底：代表牌表
+  const byName = {}, cards = [];
+  let tm = 0, te = 0;
+  list.forEach(c => {
+    if (c.where === '副卡') return;
+    let o = byName[c.name];
+    if (!o){ o = byName[c.name] = {cid: c.cid, name: c.name, m: 0, e: 0}; cards.push(o); }
+    if (c.where === '额外') o.e += c.cnt; else o.m += c.cnt;
+  });
+  cards.forEach(c => { tm += c.m; te += c.e; });
+  cards.sort((a, b) => (b.m + b.e) - (a.m + a.e) || a.name.localeCompare(b.name, 'zh-Hans-CN'));
+  return {tm: tm, te: te, cards: cards};
+}
+function schedPoolOf(cat, sub){
+  return schedPoolData(cat, sub).cards.map(c => ({
+    cid: c.cid, name: c.name, cnt: c.m + c.e,
+    where: (c.m && c.e) ? '主+额外' : (c.e ? '额外' : '主卡'),
+  }));
+}
+
+/* ---------- 实时图（移植 tools/card_flow.py 的 render_svg，前端即时重绘） ---------- */
+const ETYPES = ['检索', '特招', '堆墓', '回收'];
+const ECN = {'检索': '检索', '特招': '特招', '堆墓': '堆墓', '回收': '墓地/除外回收'};
+function schedDims(n){
+  if (n <= 10) return [42, 60];
+  if (n <= 16) return [38, 55];
+  if (n <= 22) return [34, 49];
+  if (n <= 30) return [30, 43];
+  if (n <= 35) return [27, 39];
+  if (n <= 48) return [25, 36];
+  return [22, 32];
+}
+function _h32(s){ let h = 0; for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0; return h.toString(16); }
+function bindSchedGraph(svg){
+  if (!svg) return;
+  const edges = Array.from(svg.querySelectorAll('.swe'));
+  const nodes = Array.from(svg.querySelectorAll('.swn'));
+  let pinned = null;
+  function apply(i){
+    svg.classList.toggle('sw-hi', i != null);
+    const rel = new Set();
+    edges.forEach(e => {
+      const on = i != null && (+e.dataset.a === i || +e.dataset.b === i);
+      e.classList.toggle('on', on);
+      if (on){ rel.add(+e.dataset.a); rel.add(+e.dataset.b); }
+    });
+    nodes.forEach(n => n.classList.toggle('on',
+      i != null && (+n.dataset.i === i || rel.has(+n.dataset.i))));
+  }
+  nodes.forEach(n => {
+    const i = +n.dataset.i;
+    n.addEventListener('mouseenter', () => { if (pinned == null) apply(i); });
+    n.addEventListener('mouseleave', () => { if (pinned == null) apply(null); });
+    n.addEventListener('click', ev => { ev.stopPropagation(); pinned = pinned === i ? null : i; apply(pinned); });
+  });
+  svg.addEventListener('click', () => { if (pinned != null){ pinned = null; apply(null); } });
+}
+function renderSchedGraph(){
+  const box = $('sGraph'); if (!box) return;
+  const cat = $('sCat').value, sub = $('sSub').value, key = cat + '||' + sub;
+  const pd = schedPoolData(cat, sub);
+  if (!pd.cards.length){ box.innerHTML = '<div class="sqmsg">该小类暂无牌池</div>'; return; }
+  const byName = {};
+  pd.cards.forEach(c => { byName[c.name] = c; });
+  const es = sEdges[key] || [];
+  const errs = [], edges = {};
+  es.forEach(e => {
+    const a = e && e[0], b = e && e[1];
+    const ca = byName[a], cb = byName[b];
+    if (!ca){ errs.push('源卡不在牌池：' + a); return; }
+    if (!cb){ errs.push('目标卡不在牌池：' + b); return; }
+    if (ca === cb){ errs.push('不能连自己：' + a); return; }
+    const m = edges[a] || (edges[a] = {});
+    const ts = m[b] || (m[b] = {});
+    (Array.isArray(e[2]) ? e[2] : [e[2]]).forEach(t => { if (ETYPES.includes(t)) ts[t] = 1; });
+    if (!Object.keys(ts).length) ts['检索'] = 1;
+  });
+  const cnt = c => c.m + c.e;
+  const cmp = (x, y) => cnt(byName[y]) - cnt(byName[x]) || x.localeCompare(y, 'zh-Hans-CN');
+  const srcs = Object.keys(edges).filter(k => Object.keys(edges[k]).length).sort(cmp);
+  if (!srcs.length){
+    box.innerHTML = '<div class="sqmsg">' + esc(es.length ? (errs.join('；') || '边里的卡不在牌池')
+      : '还没有边：加一条边，这里会实时画出圆形有向图') + '</div>';
+    return;
+  }
+  const tp = {};
+  srcs.forEach(s => Object.keys(edges[s]).forEach(t => { tp[t] = 1; }));
+  const tgts = Object.keys(tp).sort(cmp);
+  const srcSet = new Set(srcs);
+  const nodes = srcs.concat(tgts.filter(t => !srcSet.has(t)));
+  const n = nodes.length;
+  const idx = {};
+  nodes.forEach((nm, i) => { idx[nm] = i; });
+  const dim = schedDims(n), cw = dim[0], ch = dim[1];
+  const R = Math.max(132, n * (ch + 14) / (2 * Math.PI));
+  const W = Math.ceil(2 * R + cw + 44), TOP = 34;
+  const cx = W / 2, cy = TOP + ch / 2 + R;
+  const H = Math.ceil(cy + R + ch / 2 + 36);
+  const pts = [];
+  for (let i = 0; i < n; i++){
+    const a = -Math.PI / 2 + 2 * Math.PI * i / n;
+    pts.push([cx + R * Math.cos(a), cy + R * Math.sin(a)]);
+  }
+  const pref = 'sg' + _h32(key) + 'x';
+  const f = v => (Math.round(v * 10) / 10).toFixed(1);
+  const anchor = (i, tx, ty, pad) => {
+    const x = pts[i][0], y = pts[i][1], dx = tx - x, dy = ty - y;
+    const sx = Math.abs(dx) > 1e-6 ? (cw / 2 + pad) / Math.abs(dx) : 1e9;
+    const sy = Math.abs(dy) > 1e-6 ? (ch / 2 + pad) / Math.abs(dy) : 1e9;
+    const s = Math.min(sx, sy);
+    return [x + dx * s, y + dy * s];
+  };
+  let edgeHtml = '', nEdge = 0;
+  const present = {};
+  srcs.forEach(src => {
+    const ia = idx[src];
+    Object.keys(edges[src]).forEach(tgt => {
+      const ib = idx[tgt]; if (ib == null) return;
+      const ts = edges[src][tgt];
+      const cat0 = ETYPES.find(t => ts[t]) || '检索';
+      const catsTxt = ETYPES.filter(t => ts[t]).join('/');
+      present[cat0] = 1; nEdge++;
+      const p1 = anchor(ia, pts[ib][0], pts[ib][1], 1.5), p2 = anchor(ib, pts[ia][0], pts[ia][1], 2.5);
+      const mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2;
+      const vx = cx - mx, vy = cy - my, vL = Math.hypot(vx, vy);
+      const dist = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      const k = Math.min(0.15 * dist, 24);
+      const qx = (vL > 1e-3 && dist > 1) ? mx + vx / vL * k : mx;
+      const qy = (vL > 1e-3 && dist > 1) ? my + vy / vL * k : my;
+      edgeHtml += '<path class="swe" data-a="' + ia + '" data-b="' + ib + '" d="M' + f(p1[0]) + ',' + f(p1[1]) +
+        ' Q' + f(qx) + ',' + f(qy) + ' ' + f(p2[0]) + ',' + f(p2[1]) +
+        '" fill="none" stroke="' + EDGE_COLOR[cat0] + '" stroke-width="1.2" stroke-opacity=".6" marker-end="url(#' +
+        pref + 'm' + cat0 + ')"><title>' + esc(src + ' → ' + tgt + ' · ' + catsTxt) + '</title></path>';
+    });
+  });
+  let defs = '';
+  ETYPES.forEach(t => {
+    defs += '<marker id="' + pref + 'm' + t + '" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse">' +
+      '<path d="M0,0 L8,4 L0,8 z" fill="' + EDGE_COLOR[t] + '"/></marker>';
+  });
+  let nodeHtml = '', clips = '';
+  nodes.forEach((nm, i) => {
+    const c = byName[nm], x = pts[i][0], y = pts[i][1], clip = pref + 'n' + i;
+    clips += '<clipPath id="' + clip + '"><rect x="' + f(x - cw / 2) + '" y="' + f(y - ch / 2) +
+      '" width="' + cw + '" height="' + ch + '" rx="4"/></clipPath>';
+    let where, cinfo;
+    if (c.m && c.e){ where = '主卡+额外'; cinfo = '主 ' + c.m + '/' + pd.tm + ' · 额外 ' + c.e + '/' + pd.te; }
+    else if (c.m){ where = '主卡'; cinfo = '带 ' + c.m + '/' + pd.tm + ' 张'; }
+    else { where = '额外卡组'; cinfo = '带 ' + c.e + '/' + pd.te + ' 张'; }
+    const dash = c.m ? '' : ' stroke-dasharray="4 2"';
+    const art = artOf(c.cid) || '';
+    nodeHtml += '<g class="swn" data-i="' + i + '" data-cid="' + c.cid + '">' +
+      '<title>' + esc(nm + ' · ' + where + ' · ' + (srcSet.has(nm) ? '检索点' : '目标') + ' · ' + cinfo) + '</title>' +
+      '<rect x="' + f(x - cw / 2) + '" y="' + f(y - ch / 2) + '" width="' + cw + '" height="' + ch +
+      '" rx="4" fill="var(--card)" stroke="var(--line)" stroke-width="1.2"' + dash + '/>' +
+      '<text x="' + f(x) + '" y="' + f(y + 5) + '" text-anchor="middle" font-size="13" fill="var(--mute)">' +
+      esc(String(nm).slice(0, 1)) + '</text>' +
+      (art ? '<image x="' + f(x - cw / 2) + '" y="' + f(y - ch / 2) + '" width="' + cw + '" height="' + ch +
+        '" preserveAspectRatio="xMidYMid slice" clip-path="url(#' + clip + ')" href="' + esc(art) + '"/>' : '') +
+      '</g>';
+  });
+  const lag = ETYPES.filter(t => present[t]);
+  const totalW = lag.reduce((s, k) => s + ECN[k].length * 11 + 20, 0) + 120;
+  let lx = Math.max(10, (W - totalW) / 2);
+  const ly = H - 9;
+  let leg = '';
+  lag.forEach(k => {
+    leg += '<circle cx="' + f(lx + 3.5) + '" cy="' + f(ly - 3.5) + '" r="3.5" fill="' + EDGE_COLOR[k] + '"/>' +
+      '<text x="' + f(lx + 11) + '" y="' + ly + '" font-size="10.5" fill="var(--mute)">' + ECN[k] + '</text>';
+    lx += ECN[k].length * 11 + 20;
+  });
+  leg += '<text x="' + f(lx + 2) + '" y="' + ly + '" font-size="10.5" fill="var(--mute)">A → B（A 调度 B）</text>';
+  box.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + W + ' ' + H +
+    '" role="img" aria-label="检索调度一图流">' +
+    '<defs>' + defs + '</defs>' +
+    '<text x="12" y="19" font-size="11.5" fill="var(--mute)">检索点 ' + srcs.length +
+    ' · 目标 ' + (n - srcs.length) + ' · 连线 ' + nEdge + '</text>' +
+    '<g>' + edgeHtml + '</g>' + nodeHtml + clips + leg + '</svg>' +
+    (errs.length ? '<div class="serr">' + esc(errs.join('；')) + '</div>' : '');
+  bindSchedGraph(box.querySelector('svg'));
+}
+
+function buildSchedText(){
+  const cat = $('sCat').value, sub = $('sSub').value, key = curKey();
+  const author = $('sAuthor').value.trim();
+  const note = $('sNote').value.trim();
+  const keys = schedEdgesAll();
+  const delKeys = Object.keys(sDel).filter(k => Object.keys(sDel[k] || {}).length);
+  const L = [];
+  L.push('【检索调度标注】');
+  L.push('大类：' + cat);
+  L.push('小类：' + sub);
+  if (author) L.push('署名：' + author);
+  L.push('时间：' + nowStr());
+  L.push('');
+  L.push('【新增 / 修改的边】（A → B：动作类型）');
+  if (keys.length){
+    keys.forEach(k => {
+      if (keys.length > 1) L.push('[' + k + ']');
+      sEdges[k].forEach((e, i) => L.push('  ' + (i + 1) + '. ' + e[0] + ' → ' + e[1] + '（' + e[2].join('、') + '）'));
+    });
+  } else L.push('  （无）');
+  L.push('');
+  L.push('【删除错误边】（线上已有但标错的，请删掉）');
+  if (delKeys.length){
+    delKeys.forEach(k => {
+      if (delKeys.length > 1) L.push('[' + k + ']');
+      schedDelList(k).forEach((p, i) => L.push('  ' + (i + 1) + '. ' + p[0] + ' → ' + p[1]));
+    });
+  } else L.push('  （无）');
+  L.push('');
+  L.push('【其他补充】');
+  L.push(note || '  （无）');
+  L.push('');
+  L.push('【说明】类型含义：检索=从卡组加入手卡；特招=从卡组/额外/墓地特殊召唤；堆墓=送去墓地；回收=从墓地/除外回到手卡·卡组·场上。');
+  L.push('');
+  L.push('---- JSON（对应 data/strategy_sched.json）----');
+  const obj = {};
+  keys.forEach(k => { obj[k] = {edges: sEdges[k]}; });
+  delKeys.forEach(k => {
+    const o = obj[k] || (obj[k] = {edges: []});
+    o.del = schedDelList(k);
+  });
+  if (note){
+    const ks = Array.from(new Set(keys.concat(delKeys)));
+    if (ks.length) ks.forEach(k => { obj[k].note = note; });
+    else obj[key] = {edges: [], note: note};
+  }
+  if (!keys.length && !delKeys.length && !note && key !== '||') obj[key] = {edges: []};
+  L.push(JSON.stringify(obj));
+  return L.join('\r\n') + '\r\n';
+}
+
+/* ---------- 公共：时间 / 导出 / 预览 ---------- */
+function nowStr(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+}
+function stamp(){
+  const d = new Date(), p = n => String(n).padStart(2, '0');
+  return '' + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + '_' + p(d.getHours()) + p(d.getMinutes());
+}
+function renderPreview(){
+  $('opPreview').textContent = buildOpenText();
+  $('sPreview').textContent = buildSchedText();
+  $('opMail').href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(
+      '[某卡开投稿] ' + $('selCat').value + ' / ' + $('selSub').value) +
+    '&body=' + encodeURIComponent(buildOpenText());
+  $('sMail').href = 'mailto:' + MAIL + '?subject=' + encodeURIComponent(
+      '[检索调度标注] ' + $('sCat').value + ' / ' + $('sSub').value) +
+    '&body=' + encodeURIComponent(buildSchedText());
+}
+function downloadText(text, fname){
+  const blob = new Blob([text], {type: 'text/plain;charset=utf-8'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname.replace(/[\\/:*?"<>|]/g, '_');
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 300);
+}
+function copyText(text){
+  if (navigator.clipboard && window.isSecureContext)
+    return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
+  const ta = document.createElement('textarea');
+  ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+  ta.remove(); return Promise.resolve(ok);
+}
+
+/* ---------- 按钮 ---------- */
+$('opDl').addEventListener('click', () => {
+  const nm = ($('opName').value.trim() || '卡开').replace(/\s+/g, '');
+  downloadText(buildOpenText(), '某卡开_' + $('selCat').value + '_' + $('selSub').value + '_' + nm + '_' + stamp() + '.txt');
+  toast('已生成 .txt');
+});
+$('opCopy').addEventListener('click', async () =>
+  toast((await copyText(buildOpenText())) ? '已复制，发给我即可' : '复制失败，请手动复制预览框'));
+$('opReset').addEventListener('click', () => {
+  board = {}; $('opName').value = ''; $('opAuthor').value = ''; $('opDesc').value = '';
+  closePicker(); saveDraft(); renderPreview(); toast('已清空');
+});
+$('sDl').addEventListener('click', () => {
+  downloadText(buildSchedText(), '检索调度_' + $('sCat').value + '_' + $('sSub').value + '_' + stamp() + '.txt');
+  toast('已生成 .txt');
+});
+$('sCopy').addEventListener('click', async () =>
+  toast((await copyText(buildSchedText())) ? '已复制，发给我即可' : '复制失败，请手动复制预览框'));
+$('sReset').addEventListener('click', () => {
+  delete sEdges[curKey()];
+  delete sDel[curKey()];
+  sA = null; sB = null;
+  renderSchedPool(); renderSchedSel(); renderSchedEdges(); renderPubEdges(); saveDraft(); renderPreview();
+  toast('已清空本小类的新增与标错');
+});
+
+/* ---------- 草稿 ---------- */
+const DKEY = 'help_draft_v2';
+let suppressSave = false;
+function saveDraft(){
+  if (suppressSave) return;
+  try {
+    localStorage.setItem(DKEY, JSON.stringify({
+      cat: $('selCat').value, sub: $('selSub').value,
+      board: board, name: $('opName').value, author: $('opAuthor').value, desc: $('opDesc').value,
+      sCat: $('sCat').value, sSub: $('sSub').value, sAuthor: $('sAuthor').value,
+      edges: sEdges, del: sDel, note: $('sNote').value
+    }));
+  } catch (e) {}
+}
+function loadDraft(){
+  let o = null;
+  try { o = JSON.parse(localStorage.getItem(DKEY) || 'null'); } catch (e) {}
+  if (!o) return false;
+  suppressSave = true;
+  try {
+  if (o.cat && catObj(o.cat)){
+    $('selCat').value = o.cat; fillSubs($('selCat'), $('selSub'), o.sub, false);
+  }
+  board = (o.board && typeof o.board === 'object') ? o.board : {};
+  $('opName').value = o.name || ''; $('opAuthor').value = o.author || ''; $('opDesc').value = o.desc || '';
+  if (o.sCat && catObj(o.sCat)){
+    $('sCat').value = o.sCat; fillSubs($('sCat'), $('sSub'), o.sSub, false);
+  }
+  $('sAuthor').value = o.sAuthor || '';
+  Object.keys(sEdges).forEach(k => delete sEdges[k]);
+  if (o.edges && typeof o.edges === 'object')
+    Object.keys(o.edges).forEach(k => {
+      if (Array.isArray(o.edges[k]) && o.edges[k].length) sEdges[k] = o.edges[k];
+    });
+  Object.keys(sDel).forEach(k => delete sDel[k]);
+  if (o.del && typeof o.del === 'object')
+    Object.keys(o.del).forEach(k => {
+      if (o.del[k] && typeof o.del[k] === 'object' && Object.keys(o.del[k]).length) sDel[k] = o.del[k];
+    });
+  $('sNote').value = o.note || '';
+  $('sQ').value = ''; sQ = '';
+  } finally { suppressSave = false; }
+  return true;
+}
+
+/* ---------- 小类下拉 ---------- */
+function fillSubs(catSel, subSel, pick, reset){
+  const subs = subsOf(catSel.value);
+  subSel.innerHTML = subs.map(s => '<option>' + esc(s) + '</option>').join('');
+  if (pick && subs.includes(pick)) subSel.value = pick;
+  if (catSel === $('selCat')) onOpenSubChange(reset);
+  else onSchedSubChange();
+}
+
+/* ---------- 标签页 ---------- */
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => {
+  document.querySelectorAll('.tab').forEach(x => x.classList.toggle('on', x === t));
+  $('tabOpen').hidden = t.dataset.tab !== 'open';
+  $('tabSched').hidden = t.dataset.tab !== 'sched';
+}));
+
+/* ---------- 初始化 ---------- */
+(function init(){
+  const catOpts = CATS.map(c => '<option>' + esc(c.cat) + '</option>').join('');
+  $('selCat').innerHTML = catOpts;
+  $('sCat').innerHTML = catOpts;
+  let hasDraft = false;
+  try { hasDraft = loadDraft(); } catch (e) {}
+  if (!hasDraft){
+    fillSubs($('selCat'), $('selSub'), '', true);
+    fillSubs($('sCat'), $('sSub'), '', true);
+  }
+  // 支持 ?cat=&t=&tab=sched 预选
+  try {
+    const u = new URLSearchParams(location.search);
+    const qc = (u.get('cat') || '').trim(), qt = (u.get('t') || u.get('sub') || '').trim();
+    if (qc && catObj(qc)){
+      $('selCat').value = qc; fillSubs($('selCat'), $('selSub'), qt, false);
+      $('sCat').value = qc; fillSubs($('sCat'), $('sSub'), qt, false);
+    }
+    if (u.get('tab') === 'sched'){
+      const tb = document.querySelector('.tab[data-tab="sched"]');
+      if (tb) tb.click();
+    }
+  } catch (e) {}
+  ['opName','opAuthor','opDesc','sAuthor','sNote'].forEach(id => $(id).addEventListener('input', () => {
+    saveDraft(); renderPreview();
+  }));
+  $('pkQ').addEventListener('input', renderPicker);
+  $('pkClr').addEventListener('click', () => {
+    if (pickZone != null){ delete board[pickZone]; closePicker(); saveDraft(); renderPreview(); }
+  });
+  $('pkClose').addEventListener('click', closePicker);
+  $('selCat').addEventListener('change', () => { fillSubs($('selCat'), $('selSub'), '', true); renderPreview(); });
+  $('selSub').addEventListener('change', () => { onOpenSubChange(false); renderPreview(); });
+  $('sCat').addEventListener('change', () => fillSubs($('sCat'), $('sSub'), '', true));
+  $('sSub').addEventListener('change', () => onSchedSubChange());
+  $('sQ').addEventListener('input', () => { sQ = $('sQ').value.trim().toLowerCase(); renderSchedPool(); });
+  renderSchedPool(); renderSchedSel(); renderSchedEdges();
+  renderBoard(); renderPreview(); renderOpenGallery();
+})();
+});
+</script>
+
+<section class="cmt-wrap" id="site-cmt" hidden>
+  <div class="cmt-hd">评论</div>
+  <div id="twikoo"></div>
+</section>
+<script defer src="../data/twikoo.min.js?v=202701030412-20432f"></script>
+<script defer src="../assets/comments.js?v=202701030412-20432f"></script>
+</body>
+</html>
